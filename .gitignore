@@ -1,0 +1,27 @@
+# Local legacy archive (original source, docs, and personal/site snapshots)
+turf/
+
+# Local deployment credentials (never commit secrets or SSH config)
+.deploy.env
+.env
+.env.*
+
+# Virtual environments & Python caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Node & test artifacts
+node_modules/
+**/tests/screenshots/
+**/tests/results/
+
+# OS / IDE clutter
+.DS_Store
+Thumbs.db
+*.lnk
+*.log
+.idea/
+.vscode/

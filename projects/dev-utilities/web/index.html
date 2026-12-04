@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OMDI Developer Utilities &amp; Codec Workbench</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="../../../index.html">&larr; Back to Portal</a>
+      <div class="brand">
+        <h1>Developer Utilities &amp; Codec Workbench</h1>
+        <p class="subtitle">Modernized Solium VestCalc &middot; OMDI Genealogy &middot; DES/KeyUtil/UUCoder/Sun .au &middot; Parsers &middot; SQLTest</p>
+      </div>
+    </div>
+    <div class="status-pill" id="engine-status">Engine Ready &middot; Zero-Dep ESM</div>
+  </header>
+
+  <nav class="tab-bar" role="tablist">
+    <button class="tab-btn active" data-tab="vestcalc" role="tab">1. Solium VestCalc</button>
+    <button class="tab-btn" data-tab="genealogy" role="tab">2. Genealogy Tree Studio</button>
+    <button class="tab-btn" data-tab="crypto" role="tab">3. Crypto &amp; Encoders</button>
+    <button class="tab-btn" data-tab="parsers" role="tab">4. Date, XML &amp; GUID</button>
+    <button class="tab-btn" data-tab="sqltest" role="tab">5. SQLTest Portfolio</button>
+  </nav>
+
+  <main class="workspace">
+    <!-- ==================== TAB 1: SOLIUM VESTCALC ==================== -->
+    <section class="tab-panel active" id="tab-vestcalc">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>Solium Stock-Option Vesting Input</h2>
+            <select id="vc-preset" aria-label="Load Solium fixture"></select>
+          </div>
+          <div class="form-row">
+            <label>As-Of Date (YYYYMMDD)
+              <input type="number" id="vc-asof" value="20140101" />
+            </label>
+            <label>Market Price ($)
+              <input type="number" id="vc-market" step="0.01" value="1.00" />
+            </label>
+          </div>
+          <div class="subcard">
+            <h3>Quick Append Event</h3>
+            <div class="form-row compact">
+              <select id="vc-ev-type">
+                <option value="VEST">VEST</option>
+                <option value="SALE">SALE</option>
+                <option value="PERF">PERF</option>
+              </select>
+              <input type="text" id="vc-ev-uid" placeholder="UID (e.g. 001B)" value="001B" />
+              <input type="number" id="vc-ev-date" placeholder="YYYYMMDD" value="20130601" />
+              <input type="number" id="vc-ev-arg1" step="0.01" placeholder="Shares / Mult" value="500" />
+              <input type="number" id="vc-ev-arg2" step="0.01" placeholder="Price" value="0.60" />
+              <button class="btn primary" id="vc-add-ev">+ Add</button>
+            </div>
+          </div>
+          <label class="field-label">Raw Solium Input Stream
+            <textarea id="vc-input" rows="9" spellcheck="false"></textarea>
+          </label>
+          <div class="btn-row">
+            <button class="btn primary" id="vc-run">Calculate Vesting</button>
+            <button class="btn" id="vc-verify-all">Verify All 6 Reference Fixtures</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Vested &amp; Realized Gain Summary</h2>
+            <span class="badge" id="vc-match-badge">Waiting</span>
+          </div>
+          <div id="vc-error" class="alert error hidden"></div>
+          <div class="table-wrap">
+            <table class="data-table" id="vc-results-table">
+              <thead>
+                <tr>
+                  <th>Employee UID</th>
+                  <th class="num">Vested Gain ($)</th>
+                  <th class="num">Sale Gain ($)</th>
+                  <th class="num">Total Gain ($)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="subcard">
+            <h3>CLI / `solution.jar` Exact CSV Output</h3>
+            <pre class="code-out" id="vc-csv-out"></pre>
+          </div>
+          <div class="subcard hidden" id="vc-suite-box">
+            <h3>All 6 Reference Test Fixtures Check</h3>
+            <div id="vc-suite-results"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: GENEALOGY TREE STUDIO ==================== -->
+    <section class="tab-panel" id="tab-genealogy">
+      <div class="grid-gen">
+        <div class="card">
+          <div class="card-header">
+            <h2>Balanced n-ary Partner Network</h2>
+            <div class="legend">
+              <span class="badge diamond">&#9733; Diamond (6 slots)</span>
+              <span class="badge std">Standard (3 slots)</span>
+              <button class="btn small" id="gen-reset">Reset Sample</button>
+            </div>
+          </div>
+          <div class="svg-stage">
+            <svg id="gen-svg" viewBox="0 0 840 420" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+          <div class="grid-2 compact-gap" style="margin-top: 12px;">
+            <div class="subcard">
+              <h3>Add Partner (Auto-Balanced or Direct)</h3>
+              <div class="form-row compact">
+                <input type="text" id="gen-new-id" placeholder="ID (e.g. 106)" value="106" />
+                <input type="text" id="gen-new-name" placeholder="Name" value="Diana" />
+                <input type="number" id="gen-new-sales" placeholder="Sales $" value="1500" />
+              </div>
+              <div class="form-row compact">
+                <select id="gen-parent-select"></select>
+                <label class="checkbox-inline"><input type="checkbox" id="gen-new-diamond" /> Diamond (6)</label>
+                <button class="btn primary" id="gen-add-btn">+ Place</button>
+              </div>
+            </div>
+            <div class="subcard">
+              <h3>Swap Nodes &amp; Unplaced Queue</h3>
+              <div class="form-row compact">
+                <select id="gen-swap-a"></select>
+                <span class="muted">&harr;</span>
+                <select id="gen-swap-b"></select>
+                <button class="btn" id="gen-swap-btn">Swap</button>
+              </div>
+              <div id="gen-unplaced-list" class="chip-row"></div>
+            </div>
+          </div>
+          <div id="gen-error" class="alert error hidden"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Partner Inspector &amp; Reports</h2>
+            <button class="btn small" id="gen-lock-btn">Toggle Lock</button>
+          </div>
+          <div id="gen-inspector"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: CRYPTO & ENCODERS ==================== -->
+    <section class="tab-panel" id="tab-crypto">
+      <div class="grid-2">
+        <!-- DES Cipher -->
+        <div class="card">
+          <div class="card-header">
+            <h2>64-bit DES Cipher (Educational)</h2>
+            <button class="btn small" id="des-nist-btn">Load NIST Vector</button>
+          </div>
+          <div class="form-row">
+            <label>Mode
+              <select id="des-mode">
+                <option value="ECB">ECB</option>
+                <option value="CBC">CBC</option>
+              </select>
+            </label>
+            <label>Input Format
+              <select id="des-format">
+                <option value="utf8">UTF-8 Text (PKCS#7)</option>
+                <option value="hex">Raw Hex Block (No Pad)</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Key (8 chars or 16 hex)
+              <input type="text" id="des-key" value="OMDI1998" />
+            </label>
+            <label>IV for CBC (8 chars or 16 hex)
+              <input type="text" id="des-iv" value="12345678" />
+            </label>
+          </div>
+          <label class="field-label">Plaintext / Hex Input
+            <textarea id="des-plain" rows="3" spellcheck="false">Octavian Micro Development Inc. 1998</textarea>
+          </label>
+          <div class="btn-row">
+            <button class="btn primary" id="des-enc-btn">Encrypt &rarr;</button>
+            <button class="btn" id="des-dec-btn">&larr; Decrypt Hex</button>
+          </div>
+          <label class="field-label">Ciphertext (Hex)
+            <textarea id="des-cipher" rows="3" spellcheck="false"></textarea>
+          </label>
+          <div id="des-status" class="muted-note"></div>
+        </div>
+
+        <!-- KeyUtil -->
+        <div class="card">
+          <div class="card-header">
+            <h2>KeyUtil Salted 11-Char Key Codec</h2>
+            <button class="btn small" id="ku-salt-btn">Random Salt</button>
+          </div>
+          <p class="muted-note">Alphabet: <code>[a-zA-Z0-9./]</code> &middot; Packs 2-char salt + 8-char text + 4-bit checksum into 8 bytes / 11 chars.</p>
+          <div class="form-row">
+            <label>Salt (2 chars)
+              <input type="text" id="ku-salt" maxlength="2" value="z9" />
+            </label>
+            <label>Text (8 chars)
+              <input type="text" id="ku-text" maxlength="8" value="OmDi1998" />
+            </label>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="ku-pack-btn">Pack &rarr; Key &amp; Alpha11</button>
+            <button class="btn" id="ku-unpack-btn">&larr; Unpack &amp; Verify Checksum</button>
+          </div>
+          <div class="form-row">
+            <label>8-Byte Key (Hex)
+              <input type="text" id="ku-hex" spellcheck="false" />
+            </label>
+            <label>11-Char Encoded String
+              <input type="text" id="ku-alpha" maxlength="11" spellcheck="false" />
+            </label>
+          </div>
+          <div id="ku-status" class="alert hidden"></div>
+        </div>
+
+        <!-- UUCoder -->
+        <div class="card">
+          <div class="card-header">
+            <h2>OMDI UUCoder (v0.9 1997)</h2>
+            <span class="badge">45-byte lines</span>
+          </div>
+          <label class="field-label">Plaintext Input
+            <textarea id="uu-plain" rows="3" spellcheck="false">this is a test of many mangoes all sitting pretty in a row the boat gently down the stream of characters.</textarea>
+          </label>
+          <div class="btn-row">
+            <button class="btn primary" id="uu-enc-btn">UUencode &darr;</button>
+            <button class="btn" id="uu-dec-btn">UUdecode &uarr;</button>
+          </div>
+          <label class="field-label">UUencoded Frame
+            <textarea id="uu-encoded" rows="4" spellcheck="false"></textarea>
+          </label>
+          <div id="uu-status" class="muted-note"></div>
+        </div>
+
+        <!-- Sun .au mu-law Synthesizer -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Sun <code>.au</code> 8-bit &mu;-law Sound Synthesizer</h2>
+            <span class="badge">8000 Hz &middot; utab[256]</span>
+          </div>
+          <div class="form-row">
+            <label>Frequency: <strong id="au-freq-val">440</strong> Hz
+              <input type="range" id="au-freq" min="110" max="2000" step="10" value="440" />
+            </label>
+            <label>Duration: <strong id="au-dur-val">0.5</strong> s
+              <input type="range" id="au-dur" min="0.1" max="2.0" step="0.1" value="0.5" />
+            </label>
+            <label>Waveform
+              <select id="au-wave">
+                <option value="sine">Sine</option>
+                <option value="square">Square</option>
+                <option value="triangle">Triangle</option>
+                <option value="sawtooth">Sawtooth</option>
+                <option value="chirp">Frequency Chirp</option>
+              </select>
+            </label>
+          </div>
+          <canvas id="au-canvas" width="540" height="110" class="scope-canvas"></canvas>
+          <div class="btn-row">
+            <button class="btn primary" id="au-play-btn">&#9654; Preview (WebAudio)</button>
+            <button class="btn" id="au-download-btn">&#8681; Download .au File</button>
+          </div>
+          <pre class="code-out small-code" id="au-header-out"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: DATE, XML & GUID PARSERS ==================== -->
+    <section class="tab-panel" id="tab-parsers">
+      <div class="grid-2">
+        <!-- DateParser -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Multi-Format DateParser</h2>
+            <span class="badge">YYYYMMDDHHMMSS</span>
+          </div>
+          <div class="chip-row" id="dp-presets"></div>
+          <div class="form-row compact" style="margin-top: 8px;">
+            <input type="text" id="dp-input" value="2004-12-08 6:01:02 pm" />
+            <button class="btn primary" id="dp-run">Parse Date</button>
+          </div>
+          <div id="dp-output" class="kv-grid"></div>
+        </div>
+
+        <!-- GUID & NumberScanner -->
+        <div class="card">
+          <div class="card-header">
+            <h2>OMDI 16-Byte GUID &amp; NumberScanner DFA</h2>
+            <button class="btn small primary" id="guid-gen-btn">Generate GUID</button>
+          </div>
+          <div class="form-row compact">
+            <input type="text" id="guid-ip" value="192.168.0.14" placeholder="IPv4" style="max-width:140px;" />
+            <input type="text" id="guid-hex" placeholder="32-char hex GUID" spellcheck="false" />
+            <button class="btn" id="guid-dec-btn">Decode</button>
+          </div>
+          <div id="guid-output" class="kv-grid"></div>
+          <hr class="sep" />
+          <h3>NumberScanner DFA (8&times;5 Transition Table)</h3>
+          <div class="form-row compact">
+            <input type="text" id="ns-input" value="123.456 789 -42 +3.5e-2 .5 abc 12.3.4" />
+            <button class="btn" id="ns-run">Scan</button>
+          </div>
+          <div id="ns-output" class="chip-row"></div>
+        </div>
+
+        <!-- XMLReader & XMLWriter -->
+        <div class="card span-2">
+          <div class="card-header">
+            <h2>Hand-Rolled 9-State XMLReader, Path Resolver &amp; Pretty-Printer</h2>
+            <span class="badge">com.octavian.xml</span>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">XML Input
+                <textarea id="xml-input" rows="8" spellcheck="false">&lt;!-- Legacy XMLTest.java sample --&gt;
+&lt;abc version="1.0"&gt;
+  &lt;a&gt;x&lt;/a&gt;
+  &lt;a&gt;y&lt;/a&gt;
+  &lt;b c="z" enabled="true"/&gt;
+&lt;/abc&gt;</textarea>
+              </label>
+              <div class="form-row compact">
+                <input type="text" id="xml-path" value="abc.a[1]" placeholder="Path (e.g. abc.a[1] or abc.b#c)" />
+                <button class="btn primary" id="xml-run">Parse &amp; Resolve</button>
+              </div>
+              <div id="xml-resolve-out" class="subcard"></div>
+            </div>
+            <div>
+              <div class="subcard">
+                <h3>Pretty-Printed Output (`XMLWriter`)</h3>
+                <pre class="code-out" id="xml-pretty-out"></pre>
+              </div>
+              <div class="subcard">
+                <h3>Parsed Element Tree</h3>
+                <div id="xml-tree-out" class="xml-tree"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: SQLTEST PORTFOLIO EXPLORER ==================== -->
+    <section class="tab-panel" id="tab-sqltest">
+      <div class="card" style="margin-bottom: 16px;">
+        <div class="card-header">
+          <h2>SQLTest &mdash; Consulting Portfolio Schema &amp; Query Runner</h2>
+          <div class="btn-row compact">
+            <button class="btn" id="sql-preview-modern">Preview Modern Portfolio HTML</button>
+            <button class="btn" id="sql-preview-legacy">Preview Legacy `projectdump.htm`</button>
+            <button class="btn primary" id="sql-download-html">&#8681; Export HTML</button>
+          </div>
+        </div>
+        <div class="chip-row" id="sql-tables"></div>
+        <div class="form-row compact" style="margin-top: 10px;">
+          <input type="text" id="sql-query-input" value="SELECT id, name, client, start_date, stop_date, scope FROM project_conf ORDER BY start_date ASC" spellcheck="false" />
+          <button class="btn primary" id="sql-exec-btn">Execute Query</button>
+        </div>
+        <div class="chip-row" id="sql-presets" style="margin-top: 8px;"></div>
+        <div id="sql-error" class="alert error hidden"></div>
+        <div class="table-wrap" style="margin-top: 12px; max-height: 320px;">
+          <table class="data-table" id="sql-results-table">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" id="sql-dump-card">
+        <div class="card-header">
+          <h2 id="sql-dump-title">Live Portfolio HTML Export Preview</h2>
+          <span class="badge" id="sql-dump-badge">23 Authentic Projects (1991&ndash;1999)</span>
+        </div>
+        <iframe id="sql-dump-frame" class="preview-frame" title="Portfolio HTML Preview"></iframe>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

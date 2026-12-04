@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BazEQ — EverQuest Bazaar Price &amp; Log Utility</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a class="back-link" href="../../../index.html">← Back to Portal</a>
+        <div>
+          <h1 class="brand-title">⚖️ BazEQ — EverQuest Bazaar Utility</h1>
+          <span class="brand-sub">BZR_*.ini Trader Manager · bzrlog_*.txt Sales Analytics · PGSC Currency Engine</span>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="BazEQ views">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="traders">Trader Price Lists</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="merge">Merge &amp; Arbitrage</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="logs">Sales Log Analytics</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="pgsc">PGSC Converter</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Drag-and-drop loader -->
+    <section class="dropzone" id="file-dropzone" aria-label="Load EverQuest Bazaar files">
+      <div class="dropzone-text">
+        <strong>Drop real EverQuest files here:</strong>
+        <code>BZR_&lt;player&gt;_&lt;server&gt;.ini</code> or
+        <code>bzrlog_&lt;server&gt;_&lt;player&gt;.txt</code> — parsed locally in your browser.
+      </div>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <label class="btn btn-sm btn-gold" for="file-input" style="cursor:pointer;">Load .ini / .txt Files</label>
+        <input type="file" id="file-input" accept=".ini,.txt" multiple style="display:none;" />
+        <button type="button" class="btn btn-sm" id="btn-reset-demo">Reset Sample Traders</button>
+      </div>
+    </section>
+
+    <!-- TAB 1: TRADER PRICE LISTS -->
+    <section id="tab-traders" class="tab-panel active" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Trader Price Table (<code>[ItemToSell]</code>)</h2>
+            <span class="card-subtitle" id="trader-file-subtitle">BZR_Kaelen_Veeshan.ini</span>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+            <select id="trader-select" aria-label="Active Trader"></select>
+            <button type="button" class="btn btn-sm" id="btn-new-trader">+ New Trader</button>
+            <button type="button" class="btn btn-sm btn-gold" id="btn-export-ini">Export .ini</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="trader-kpis"></div>
+
+        <div class="toolbar">
+          <input type="search" id="trader-search" placeholder="Filter items (e.g. Spell, Fungus, Wok)..." />
+          <select id="trader-sort" aria-label="Sort trader items">
+            <option value="name-asc">Item A–Z</option>
+            <option value="price-desc">Price High → Low</option>
+            <option value="price-asc">Price Low → High</option>
+          </select>
+          <button type="button" class="btn btn-sm" id="btn-add-item">+ Add Item</button>
+          <button type="button" class="btn btn-sm" id="btn-copy-selected">Copy Selected</button>
+          <button type="button" class="btn btn-sm" id="btn-paste-clipboard">Paste (<span id="clip-count">0</span>)</button>
+          <button type="button" class="btn btn-sm btn-danger" id="btn-delete-selected">Delete Selected</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:36px;"><input type="checkbox" id="trader-select-all" aria-label="Select all rows" /></th>
+                <th>Item Name</th>
+                <th class="num" style="width:170px;">Price (PGSC — editable)</th>
+                <th class="num" style="width:150px;">Formatted</th>
+                <th class="num" style="width:130px;">Raw Copper (.ini)</th>
+                <th style="width:90px;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="trader-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MULTI-TRADER MERGE & ARBITRAGE -->
+    <section id="tab-merge" class="tab-panel" role="tabpanel">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Cross-Trader Arbitrage &amp; Price Diff</h2>
+              <span class="card-subtitle">Items listed across 2+ traders ranked by spread</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Lowest</th>
+                  <th>Highest</th>
+                  <th class="num">Spread</th>
+                </tr>
+              </thead>
+              <tbody id="arbitrage-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Multi-Trader Merge (<code>Bazeq.mergeAll</code>)</h2>
+              <span class="card-subtitle">Unify non-zero prices across all loaded traders</span>
+            </div>
+            <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
+              <select id="merge-strategy" aria-label="Merge strategy">
+                <option value="highest">Highest Price (Legacy mergeAll)</option>
+                <option value="lowest">Lowest Price (Competitive)</option>
+                <option value="average">Average Price (Midpoint)</option>
+              </select>
+              <button type="button" class="btn btn-sm btn-gold" id="btn-apply-merge">Apply to All Traders</button>
+              <button type="button" class="btn btn-sm" id="btn-export-merged">Export Merged .ini</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th class="num">Traders</th>
+                  <th class="num">Merged Price</th>
+                  <th class="num">Raw Copper</th>
+                </tr>
+              </thead>
+              <tbody id="merge-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SALES LOG ANALYTICS -->
+    <section id="tab-logs" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Bazaar Sales Log Analytics (<code>bzrlog_*.txt</code>)</h2>
+            <span class="card-subtitle" id="log-file-subtitle">bzrlog_Veeshan_Kaelen.txt</span>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <select id="log-select" aria-label="Active Bazaar Log"></select>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="log-kpis"></div>
+
+        <div class="chart-box">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:0.5rem;">
+            <strong style="font-family:var(--font-serif); color:var(--parchment);">Daily Revenue Timeline</strong>
+            <span style="font-size:0.78rem; color:var(--text-muted);">Parsed from [EEE MMM dd HH:mm:ss yyyy] timestamps</span>
+          </div>
+          <div id="log-timeline-chart"></div>
+        </div>
+
+        <div class="two-col" style="margin-bottom:1rem;">
+          <div>
+            <h3 style="margin:0 0 0.5rem; font-family:var(--font-serif); color:var(--gold); font-size:1rem;">Top Items by Revenue</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th class="num">Units</th>
+                    <th class="num">Avg Unit</th>
+                    <th class="num">Revenue</th>
+                  </tr>
+                </thead>
+                <tbody id="log-top-items"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3 style="margin:0 0 0.5rem; font-family:var(--font-serif); color:var(--gold); font-size:1rem;">Top Buyers</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Buyer</th>
+                    <th class="num">Orders</th>
+                    <th class="num">Units</th>
+                    <th class="num">Total Spent</th>
+                  </tr>
+                </thead>
+                <tbody id="log-top-buyers"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <input type="search" id="log-search" placeholder="Filter transactions by buyer or item..." />
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Buyer</th>
+                <th>Item</th>
+                <th class="num">Unit Price</th>
+                <th class="num">Qty</th>
+                <th class="num">Total</th>
+                <th>Copy → Trader</th>
+              </tr>
+            </thead>
+            <tbody id="log-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: STANDALONE PGSC CONVERTER -->
+    <section id="tab-pgsc" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">PGSC Currency Converter (<code>PGSCValue.java</code>)</h2>
+            <span class="card-subtitle">Base-10 EverQuest coinage: 1 Platinum = 10 Gold = 100 Silver = 1,000 Copper</span>
+          </div>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" data-preset="250p">250p</button>
+            <button type="button" class="btn btn-sm" data-preset="12p5g3s4c">12p5g3s4c</button>
+            <button type="button" class="btn btn-sm" data-preset="42500p">42,500p</button>
+            <button type="button" class="btn btn-sm" data-preset="0">Clear</button>
+          </div>
+        </div>
+
+        <div class="two-col" style="margin-bottom:0.85rem;">
+          <div>
+            <label for="conv-pgsc-str" style="display:block; font-size:0.78rem; color:var(--text-muted); margin-bottom:0.3rem;">PGSC Shorthand String (e.g. <code>250p 4g 2s 5c</code>)</label>
+            <input type="text" id="conv-pgsc-str" value="125p4g2s5c" style="width:100%; font-family:var(--font-mono); font-size:1.05rem;" />
+          </div>
+          <div>
+            <label for="conv-copper" style="display:block; font-size:0.78rem; color:var(--text-muted); margin-bottom:0.3rem;">Raw Copper Integer (as stored in <code>BZR_*.ini</code>)</label>
+            <input type="number" id="conv-copper" value="125425" style="width:100%; font-family:var(--font-mono); font-size:1.05rem;" />
+          </div>
+        </div>
+
+        <div class="converter-grid">
+          <div class="coin-box">
+            <label class="coin-p" for="conv-p">Platinum (×1,000c)</label>
+            <input type="number" id="conv-p" min="0" value="125" />
+          </div>
+          <div class="coin-box">
+            <label class="coin-g" for="conv-g">Gold (×100c)</label>
+            <input type="number" id="conv-g" min="0" value="4" />
+          </div>
+          <div class="coin-box">
+            <label class="coin-s" for="conv-s">Silver (×10c)</label>
+            <input type="number" id="conv-s" min="0" value="2" />
+          </div>
+          <div class="coin-box">
+            <label class="coin-c" for="conv-c">Copper (×1c)</label>
+            <input type="number" id="conv-c" min="0" value="5" />
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="conv-summary"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">PGSC Arithmetic Scratchpad</h2>
+            <span class="card-subtitle">Add, subtract, multiply, or split EverQuest prices with exact copper integer precision</span>
+          </div>
+        </div>
+        <div class="arith-row">
+          <input type="text" id="arith-a" value="42500p" placeholder="e.g. 250p5g" style="font-family:var(--font-mono);" />
+          <select id="arith-op" aria-label="Operation">
+            <option value="add">+</option>
+            <option value="sub">−</option>
+            <option value="mul">× (scalar)</option>
+            <option value="div">÷ (scalar)</option>
+          </select>
+          <input type="text" id="arith-b" value="3750p" placeholder="e.g. 50p or 4" style="font-family:var(--font-mono);" />
+          <span style="text-align:center; font-weight:700; color:var(--gold);">=</span>
+          <div class="arith-result" id="arith-out">—</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-note">
+    <span>BazEQ — Modernized from Bazeq Java Swing Utility ©2003 B. Wieser</span>
+    <span>Exact PGSCValue base-10 arithmetic · BZR_&lt;player&gt;_&lt;server&gt;.ini &amp; bzrlog_&lt;server&gt;_&lt;player&gt;.txt compatible</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

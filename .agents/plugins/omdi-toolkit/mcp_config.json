@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "omdi-legacy-local": {
+      "command": "py",
+      "args": ["D:\\legacy\\mcp\\legacy_mcp_server.py"]
+    }
+  }
+}

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OMDI Chem-Thermo Workbench</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="../../../index.html">&larr; Back to Portal</a>
+      <div class="brand">
+        <span class="brand-badge">OMDI</span>
+        <div>
+          <h1>Chem-Thermo Workbench</h1>
+          <p class="subtitle">618 RPP Pure Components &middot; 105 Elements &amp; 287 Isotopes &middot; TBS Cubic EOS &middot; Dimensional Unit Engine</p>
+        </div>
+      </div>
+    </div>
+    <div class="topbar-stats" id="dataset-stats">Loading datasets&hellip;</div>
+  </header>
+
+  <nav class="tab-bar" role="tablist">
+    <button class="tab-btn active" data-tab="elements" role="tab" aria-selected="true">
+      <span class="tab-tag">OMDIElem</span> Periodic Table &amp; Molar Mass
+    </button>
+    <button class="tab-btn" data-tab="pure" role="tab" aria-selected="false">
+      <span class="tab-tag">OMDIPure</span> Pure Components &amp; Thermo
+    </button>
+    <button class="tab-btn" data-tab="eos" role="tab" aria-selected="false">
+      <span class="tab-tag">TBS</span> Cubic EOS Z-Factor
+    </button>
+    <button class="tab-btn" data-tab="units" role="tab" aria-selected="false">
+      <span class="tab-tag">OMDIUnit</span> Units &amp; Expression Lab
+    </button>
+  </nav>
+
+  <main class="container">
+    <!-- ==================== TAB 1: PERIODIC TABLE & MOLAR MASS ==================== -->
+    <section id="tab-elements" class="tab-panel active">
+      <div class="panel-header-row">
+        <div>
+          <h2>Interactive Periodic Table (Z = 1&ndash;105)</h2>
+          <p class="muted">Click any element to inspect physical properties and natural isotope abundances.</p>
+        </div>
+        <div class="filter-bar">
+          <input id="elem-search" type="search" placeholder="Filter by symbol, name, or Z..." />
+          <div class="family-legend" id="family-legend"></div>
+        </div>
+      </div>
+
+      <div class="ptable-wrapper card">
+        <div id="periodic-grid" class="periodic-grid"></div>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="card" id="element-detail-card">
+          <div class="card-title-row">
+            <h3 id="el-detail-title">Element Inspector</h3>
+            <span class="pill" id="el-detail-family"></span>
+          </div>
+          <div id="el-detail-body"></div>
+          <div class="sub-section">
+            <h4>Natural Isotopes</h4>
+            <div id="el-isotopes"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h3>Molar Mass Calculator <span class="muted">(MassCalc)</span></h3>
+          </div>
+          <p class="muted small">Supports nested parentheses/brackets, hydrates (<code>.</code> / <code>&middot;</code> / <code>+</code>), and deuterium (<code>D</code>).</p>
+          <div class="preset-row" id="formula-presets">
+            <button class="chip" data-formula="H2O">H2O</button>
+            <button class="chip" data-formula="CuSO4.5H2O" data-part="5H2O">CuSO4.5H2O</button>
+            <button class="chip" data-formula="Ca3(PO4)2" data-part="PO4">Ca3(PO4)2</button>
+            <button class="chip" data-formula="K3[Fe(CN)6]" data-part="Fe">K3[Fe(CN)6]</button>
+            <button class="chip" data-formula="C6H12O6" data-part="C6">C6H12O6</button>
+            <button class="chip" data-formula="KAl(SO4)2.12H2O" data-part="12H2O">Alum</button>
+            <button class="chip" data-formula="D2O">D2O</button>
+          </div>
+          <div class="form-grid">
+            <label>
+              Formula A (Whole)
+              <input id="formula-input" type="text" value="CuSO4.5H2O" spellcheck="false" />
+            </label>
+            <label>
+              Formula B (Optional Part for B/A Ratio)
+              <input id="formula-part-input" type="text" value="5H2O" placeholder="e.g. 5H2O" spellcheck="false" />
+            </label>
+          </div>
+          <div id="mass-result"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PURE COMPONENTS & THERMO ==================== -->
+    <section id="tab-pure" class="tab-panel">
+      <div class="pure-layout">
+        <aside class="card catalog-panel">
+          <h3>618 RPP Compounds</h3>
+          <input id="comp-search" type="search" placeholder="Search name or formula (e.g. benzene, C6H6)..." />
+          <div class="vp-filter-row" id="vp-filter-row">
+            <button class="chip active" data-vpeqn="">All (618)</button>
+            <button class="chip" data-vpeqn="wagner">Wagner</button>
+            <button class="chip" data-vpeqn="antoine">Antoine</button>
+            <button class="chip" data-vpeqn="fkt">FKT</button>
+          </div>
+          <div class="catalog-count muted small" id="comp-count"></div>
+          <div class="catalog-list" id="comp-list"></div>
+        </aside>
+
+        <div class="pure-main">
+          <div class="card" id="comp-detail-card">
+            <div class="card-title-row">
+              <div>
+                <h2 id="comp-name">water</h2>
+                <span class="mono formula-badge" id="comp-formula">H2O</span>
+              </div>
+              <div class="badge-group">
+                <span class="pill" id="comp-vp-badge">wagner</span>
+                <button class="btn-sm" id="send-to-eos-btn">Open in TBS EOS &rarr;</button>
+              </div>
+            </div>
+            <div class="prop-grid" id="comp-props"></div>
+            <div class="coef-row" id="comp-coefs"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title-row">
+              <h3>Interactive State Evaluation</h3>
+              <div class="inline-controls">
+                <label class="inline-label">T (K): <input id="pure-temp-num" type="number" step="1" /></label>
+                <span class="muted small" id="pure-temp-c"></span>
+              </div>
+            </div>
+            <input id="pure-temp-slider" type="range" class="full-slider" />
+            <div class="kpi-row" id="pure-kpis"></div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-title-row">
+                <h3>Vapor Pressure P<sub>vp</sub>(T)</h3>
+                <label class="toggle-label"><input type="checkbox" id="vp-log-toggle" checked /> Log P scale</label>
+              </div>
+              <div id="vp-chart" class="svg-chart"></div>
+            </div>
+            <div class="card">
+              <div class="card-title-row">
+                <h3>Ideal-Gas Heat Capacity C<sub>p</sub>&deg;(T)</h3>
+                <span class="muted small">J / (mol&middot;K)</span>
+              </div>
+              <div id="cp-chart" class="svg-chart"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: TBS CUBIC EOS Z-FACTOR ==================== -->
+    <section id="tab-eos" class="tab-panel">
+      <div class="card">
+        <div class="card-title-row">
+          <div>
+            <h2>Trebble-Bishnoi-Salim (TBS) 4-Parameter Cubic EOS</h2>
+            <p class="muted">Analytical Cardano root solver for Z<sup>3</sup> + &beta;Z<sup>2</sup> + &gamma;Z + &delta; = 0 (ported from legacy <code>zfac.cpp</code>).</p>
+          </div>
+          <div class="preset-row" id="eos-presets">
+            <button class="chip" data-comp="methane" data-t="170" data-p="2300">Methane (2-phase)</button>
+            <button class="chip" data-comp="ethane" data-t="280" data-p="2800">Ethane (2-phase)</button>
+            <button class="chip" data-comp="propane" data-t="300" data-p="1000">Propane (2-phase)</button>
+            <button class="chip" data-comp="water" data-t="500" data-p="2600">Water (500 K)</button>
+            <button class="chip" data-comp="methane" data-t="300" data-p="5000">Methane (Supercritical)</button>
+            <button class="chip" data-comp="benzene" data-t="450" data-p="1000">Benzene</button>
+          </div>
+        </div>
+
+        <div class="eos-controls">
+          <label>
+            Compound (618 bank)
+            <select id="eos-compound"></select>
+          </label>
+          <label>
+            Temperature
+            <div class="input-with-unit">
+              <input id="eos-temp" type="number" step="0.5" value="300" />
+              <select id="eos-temp-unit">
+                <option value="K" selected>K</option>
+                <option value="C">&deg;C</option>
+                <option value="F">&deg;F</option>
+              </select>
+            </div>
+          </label>
+          <label>
+            Pressure
+            <div class="input-with-unit">
+              <input id="eos-press" type="number" step="10" value="1000" />
+              <select id="eos-press-unit">
+                <option value="kPa" selected>kPa</option>
+                <option value="bar">bar</option>
+                <option value="atm">atm</option>
+                <option value="MPa">MPa</option>
+                <option value="Pa">Pa</option>
+                <option value="psi">psi</option>
+              </select>
+            </div>
+          </label>
+          <label>
+            Sweep Max P (P / P<sub>c</sub>)
+            <input id="eos-sweep-max" type="number" step="0.2" min="0.5" max="10" value="2.2" />
+          </label>
+        </div>
+
+        <div class="eos-crit-strip mono small" id="eos-crit-strip"></div>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="card">
+          <div class="card-title-row">
+            <h3>Compressibility Roots &amp; State</h3>
+            <span class="pill" id="eos-phase-badge"></span>
+          </div>
+          <div id="eos-results"></div>
+        </div>
+        <div class="card">
+          <div class="card-title-row">
+            <h3>Isotherm Sweep Z(P) at T = <span id="eos-plot-t"></span></h3>
+            <div class="legend-inline">
+              <span class="dot dot-vapor"></span>Vapor
+              <span class="dot dot-liquid"></span>Liquid
+              <span class="dot dot-spurious"></span>Spurious
+            </div>
+          </div>
+          <div id="eos-chart" class="svg-chart"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: UNIT ENGINE & EXPRESSION LAB ==================== -->
+    <section id="tab-units" class="tab-panel">
+      <div class="two-col-grid">
+        <div class="card">
+          <h3>Dimensional Unit Converter <span class="muted">(OMDIUnit)</span></h3>
+          <div class="preset-row" id="unit-presets">
+            <button class="chip" data-val="100" data-from="C" data-to="F">100 &deg;C &rarr; &deg;F</button>
+            <button class="chip" data-val="1" data-from="atm" data-to="psi">1 atm &rarr; psi</button>
+            <button class="chip" data-val="4.184" data-from="kJ/(kg*K)" data-to="Btu\th/(lbm*R)">Cp SI &rarr; US</button>
+            <button class="chip" data-val="8.31446" data-from="J/(mol*K)" data-to="cal\th/(mol*K)">R J &rarr; cal</button>
+            <button class="chip" data-val="1" data-from="kWh" data-to="MJ">kWh &rarr; MJ</button>
+            <button class="chip" data-val="1" data-from="cP" data-to="Pa*s">cP &rarr; Pa&middot;s</button>
+            <button class="chip" data-val="1000" data-from="uF" data-to="mF">uF &rarr; mF</button>
+          </div>
+          <div class="conv-grid">
+            <label>
+              Value
+              <input id="conv-val" type="number" step="any" value="100" />
+            </label>
+            <label>
+              From Unit
+              <input id="conv-from" type="text" value="C" spellcheck="false" />
+            </label>
+            <button class="btn-icon" id="conv-swap" title="Swap units">&#8644;</button>
+            <label>
+              To Unit
+              <input id="conv-to" type="text" value="F" spellcheck="false" />
+            </label>
+          </div>
+          <div id="conv-output" class="result-banner"></div>
+          <div class="sub-section">
+            <h4>SI Dimensional Decomposition &amp; 32-bit <code>UnitId</code></h4>
+            <div id="unit-decomp"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>[unit] Expression Lab <span class="muted">(OMDIContent / Rdp)</span></h3>
+          <p class="muted small">Recursive-descent calculator with <code>[unit]</code> literals, <code>-&gt; unit</code> conversion, functions (<code>sqrt, sin, exp, ln</code>), and constants (<code>R, Na, kB, h, c, g0, pi</code>).</p>
+          <div class="preset-row" id="expr-presets">
+            <button class="chip" data-expr="100[kPa] * 25[L] / (8.31446[J/(mol*K)] * 298.15[K])">Ideal Gas n = PV/RT</button>
+            <button class="chip" data-expr="0.5 * 10[kg] * (12[m/s])^2 -> kJ">Kinetic Energy</button>
+            <button class="chip" data-expr="1000[kg/m^3] * 2[m/s] * 5[cm] / 1[cP]">Reynolds Number</button>
+            <button class="chip" data-expr="R * 298.15[K] -> kJ/mol">RT at 298 K</button>
+            <button class="chip" data-expr="-40[degC] in [degF]">-40&deg;C in &deg;F</button>
+            <button class="chip" data-expr="sqrt(2 * g0 * 100[m]) -> km/h">Freefall Speed</button>
+          </div>
+          <label>
+            Expression
+            <textarea id="expr-input" rows="2" spellcheck="false">100[kPa] * 25[L] / (8.31446[J/(mol*K)] * 298.15[K])</textarea>
+          </label>
+          <label>
+            Optional Output Unit Override
+            <input id="expr-to-unit" type="text" placeholder="e.g. mol, kJ, km/h (leave blank for SI or -> target)" spellcheck="false" />
+          </label>
+          <div id="expr-output" class="result-banner"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h3>Registered Unit Catalog (<span id="unit-catalog-count">162</span> units &middot; 20 SI Prefixes)</h3>
+          <input id="unit-search" type="search" placeholder="Filter units by symbol, name, or category..." />
+        </div>
+        <div id="unit-catalog" class="unit-catalog-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

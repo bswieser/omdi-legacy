@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OMDI Numerical &amp; Imaging Lab</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="../../../index.html">&larr; Back to Portal</a>
+      <div class="brand">
+        <h1>OMDI Numerical &amp; Imaging Lab</h1>
+        <span class="subtitle">Modernized from Octavian Micro Development Inc. (1997&ndash;2000) &middot; MathTools &middot; Matrix XLL &middot; ImagProc &middot; GIF89a</span>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Laboratory Modules">
+      <button class="tab-btn active" data-tab="curves" role="tab" aria-selected="true">1. Curves, Splines &amp; Calculus</button>
+      <button class="tab-btn" data-tab="simplex" role="tab" aria-selected="false">2. Simplex LP Optimizer</button>
+      <button class="tab-btn" data-tab="matrix" role="tab" aria-selected="false">3. Real &amp; Complex Matrix Lab</button>
+      <button class="tab-btn" data-tab="imaging" role="tab" aria-selected="false">4. 2D Imaging &amp; GIF89a Studio</button>
+    </nav>
+  </header>
+
+  <main class="workspace">
+    <!-- TAB 1: CURVES, SPLINES & CALCULUS -->
+    <section id="tab-curves" class="tab-panel active">
+      <div class="grid-2-wide">
+        <div class="card">
+          <div class="card-header">
+            <h2>Interactive Curve &amp; Interpolation Plotter</h2>
+            <div class="btn-group">
+              <button class="btn btn-sm" id="preset-sine">Sine</button>
+              <button class="btn btn-sm" id="preset-exp">Exp Growth</button>
+              <button class="btn btn-sm" id="preset-cubic">Cubic</button>
+              <button class="btn btn-sm btn-danger" id="clear-points">Reset</button>
+            </div>
+          </div>
+          <p class="hint">Click anywhere on the plot to add a control knot. Right-click a knot to delete it, or edit exact coordinates below.</p>
+          <div class="canvas-wrap">
+            <canvas id="curve-canvas" width="760" height="390"></canvas>
+          </div>
+          <div class="overlay-bar">
+            <label class="toggle"><input type="checkbox" id="chk-spline" checked /><span class="swatch cyan"></span> Natural Cubic Spline</label>
+            <label class="toggle"><input type="checkbox" id="chk-lagrange" checked /><span class="swatch violet"></span> 4-Pt Lagrange</label>
+            <label class="toggle"><input type="checkbox" id="chk-polyfit" checked /><span class="swatch amber"></span> PolyFit deg <input type="number" id="poly-order" min="1" max="6" value="3" class="inline-num" /></label>
+            <label class="toggle"><input type="checkbox" id="chk-expfit" /><span class="swatch emerald"></span> ExpFit (A + e<sup>Bx+C</sup>)</label>
+          </div>
+          <div class="readout-strip" id="curve-readout"></div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-header">
+              <h3>Control Points</h3>
+              <button class="btn btn-sm btn-primary" id="add-point-row">+ Add Row</button>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="points-table">
+                <thead><tr><th>#</th><th>X</th><th>Y</th><th></th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Romberg Integral &amp; Brent Root (ZBRENT)</h3>
+            </div>
+            <div class="form-row">
+              <label>f(x) = <input type="text" id="calc-expr" value="x^3 - 2*x - 5" class="mono-input wide" /></label>
+            </div>
+            <div class="form-grid-3">
+              <label>a / x1 <input type="number" step="0.1" id="calc-a" value="1" /></label>
+              <label>b / x2 <input type="number" step="0.1" id="calc-b" value="3" /></label>
+              <button class="btn btn-primary" id="btn-calc-run">Evaluate</button>
+            </div>
+            <div class="metric-box" id="calc-output"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="card-header">
+          <h2>Runge-Kutta 4th-Order (RK4) ODE Solver</h2>
+          <div class="btn-group">
+            <button class="btn btn-sm" id="rk4-preset-exp">dy/dx = y</button>
+            <button class="btn btn-sm" id="rk4-preset-log">Logistic</button>
+            <button class="btn btn-sm" id="rk4-preset-osc">Damped Wave</button>
+          </div>
+        </div>
+        <div class="grid-2-uneven">
+          <div class="stack">
+            <label>dy/dx = f(x, y) <input type="text" id="rk4-expr" value="y - x^2 + 1" class="mono-input wide" /></label>
+            <div class="form-grid-2">
+              <label>x<sub>0</sub> <input type="number" step="0.1" id="rk4-x0" value="0" /></label>
+              <label>y<sub>0</sub> <input type="number" step="0.1" id="rk4-y0" value="0.5" /></label>
+              <label>Step dx <input type="number" step="0.01" id="rk4-dx" value="0.1" /></label>
+              <label>Steps <input type="number" min="5" max="400" id="rk4-steps" value="40" /></label>
+            </div>
+            <button class="btn btn-primary" id="btn-rk4-solve">Solve ODE (RK4)</button>
+            <div class="metric-box" id="rk4-readout"></div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="rk4-canvas" width="660" height="230"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SIMPLEX LP OPTIMIZER -->
+    <section id="tab-simplex" class="tab-panel">
+      <div class="grid-2-wide">
+        <div class="card">
+          <div class="card-header">
+            <h2>Two-Phase Simplex Linear Program</h2>
+            <div class="btn-group">
+              <button class="btn btn-sm" id="lp-preset-2d">2D Production</button>
+              <button class="btn btn-sm" id="lp-preset-nr">4D Mixed (NR)</button>
+              <button class="btn btn-sm" id="lp-preset-min">2D Minimize</button>
+            </div>
+          </div>
+          <div class="toolbar">
+            <label>Sense
+              <select id="lp-sense">
+                <option value="max">Maximize</option>
+                <option value="min">Minimize</option>
+              </select>
+            </label>
+            <label>Variables
+              <select id="lp-nvars">
+                <option value="2" selected>2 (with 2D plot)</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+              </select>
+            </label>
+            <button class="btn btn-sm" id="lp-add-row">+ Constraint</button>
+            <button class="btn btn-primary" id="lp-solve">Solve Simplex</button>
+          </div>
+
+          <div class="sub-label">Objective Function: z = &Sigma; c<sub>j</sub> x<sub>j</sub> (with x<sub>j</sub> &ge; 0)</div>
+          <div id="lp-obj-row" class="lp-obj-grid"></div>
+
+          <div class="sub-label">Linear Constraints</div>
+          <div class="table-scroll">
+            <table class="data-table" id="lp-constraints-table">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-header">
+              <h3>Simplex Solution &amp; Sensitivity</h3>
+              <span class="status-pill" id="lp-status-badge">READY</span>
+            </div>
+            <div id="lp-result-box" class="metric-box"></div>
+            <div class="table-scroll mt-12">
+              <table class="data-table" id="lp-sensitivity-table">
+                <thead><tr><th>Constraint</th><th>Slack / Surplus</th><th>Shadow Price (Dual)</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" id="lp-plot-card">
+            <div class="card-header">
+              <h3>2D Feasible Region &amp; Optimum</h3>
+              <span class="hint">Active when n = 2</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="lp-canvas" width="520" height="320"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: REAL & COMPLEX MATRIX LAB -->
+    <section id="tab-matrix" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Real &amp; Complex Matrix Algebra (OMDI Matrix XLL)</h2>
+          <div class="btn-group">
+            <button class="btn btn-sm" id="mat-preset-real">Real 3&times;3</button>
+            <button class="btn btn-sm" id="mat-preset-complex">Complex 2&times;2</button>
+            <button class="btn btn-sm" id="mat-preset-rref">Linear System (3&times;4)</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <label class="toggle"><input type="checkbox" id="mat-complex-mode" /> Complex Mode (e.g. <code>2-3i</code>)</label>
+          <label>Rows A <input type="number" id="mat-rows" min="2" max="5" value="3" class="inline-num" /></label>
+          <label>Cols A <input type="number" id="mat-cols" min="2" max="5" value="3" class="inline-num" /></label>
+          <label>Power k <input type="number" id="mat-power-k" min="-3" max="8" value="2" class="inline-num" /></label>
+          <button class="btn btn-sm" id="mat-resize">Apply Size</button>
+        </div>
+
+        <div class="grid-2 mt-12">
+          <div>
+            <div class="sub-label">Matrix A</div>
+            <div id="mat-grid-a" class="matrix-grid"></div>
+          </div>
+          <div>
+            <div class="sub-label">Matrix B (for A &times; B)</div>
+            <div id="mat-grid-b" class="matrix-grid"></div>
+          </div>
+        </div>
+
+        <div class="op-bar mt-16">
+          <button class="btn btn-primary" data-mat-op="multiply">A &times; B</button>
+          <button class="btn btn-primary" data-mat-op="power">A<sup>k</sup></button>
+          <button class="btn btn-primary" data-mat-op="rref">RREF(A)</button>
+          <button class="btn btn-primary" data-mat-op="inverse">A<sup>-1</sup></button>
+          <button class="btn btn-primary" data-mat-op="transpose">A<sup>T</sup></button>
+          <button class="btn btn-primary" data-mat-op="conj_transpose">A<sup>H</sup></button>
+          <button class="btn btn-primary" data-mat-op="det">det(A)</button>
+        </div>
+
+        <div class="mt-16">
+          <div class="sub-label" id="mat-result-title">Result</div>
+          <div id="mat-result-area" class="matrix-result-box">Select an operation above.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 2D IMAGE PROCESSING & GIF89a STUDIO -->
+    <section id="tab-imaging" class="tab-panel">
+      <div class="grid-2-wide">
+        <div class="card">
+          <div class="card-header">
+            <h2>2D Spectral &amp; Spatial Imaging Studio</h2>
+            <div class="btn-group">
+              <button class="btn btn-sm" data-pattern="rings">Rings</button>
+              <button class="btn btn-sm" data-pattern="checkerboard">Checkerboard</button>
+              <button class="btn btn-sm" data-pattern="shapes">Noisy Shapes</button>
+              <button class="btn btn-sm" data-pattern="testcard">Test Card</button>
+            </div>
+          </div>
+
+          <div class="drop-zone" id="img-drop-zone">
+            <span>Drop any PNG / JPG / BMP image here or</span>
+            <label class="btn btn-sm btn-primary upload-label">
+              Choose Image File
+              <input type="file" id="img-file-input" accept="image/*" hidden />
+            </label>
+          </div>
+
+          <div class="dual-canvas mt-12">
+            <div class="img-panel">
+              <div class="sub-label">Source Grayscale (128&times;128)</div>
+              <canvas id="img-src-canvas" width="128" height="128" class="pixel-canvas"></canvas>
+              <div class="img-stats" id="img-src-stats"></div>
+            </div>
+            <div class="img-panel">
+              <div class="sub-label" id="img-dst-label">Processed Output</div>
+              <canvas id="img-dst-canvas" width="128" height="128" class="pixel-canvas"></canvas>
+              <div class="img-stats" id="img-dst-stats"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-header">
+              <h3>Operator Pipeline</h3>
+            </div>
+            <label>Filter / Transform
+              <select id="img-op" class="wide">
+                <option value="fft_spectrum">2D FFT Log-Magnitude Spectrum</option>
+                <option value="lowpass">FFT Low-Pass Filter</option>
+                <option value="highpass">FFT High-Pass Filter</option>
+                <option value="sobel" selected>Sobel 3&times;3 Edge Detection (kV=2)</option>
+                <option value="prewitt">Prewitt 3&times;3 Edge Detection (kV=1)</option>
+                <option value="gaussian">3&times;3 Gaussian Blur (FFT Convolution)</option>
+                <option value="adaptive">Local Adaptive Threshold</option>
+                <option value="invert">Invert Intensity</option>
+                <option value="scale">Auto-Contrast Scale [0..255]</option>
+              </select>
+            </label>
+
+            <div class="slider-group mt-12" id="ctrl-cutoff">
+              <label>FFT Cutoff Radius: <strong id="val-cutoff">0.22</strong>
+                <input type="range" id="img-cutoff" min="0.04" max="0.85" step="0.01" value="0.22" />
+              </label>
+            </div>
+
+            <div class="slider-group mt-12" id="ctrl-adaptive">
+              <label>Adaptive Offset k<sub>P</sub>: <strong id="val-kp">0.00</strong>
+                <input type="range" id="img-kp" min="-0.30" max="0.30" step="0.01" value="0.00" />
+              </label>
+              <label>Window Radius M: <strong id="val-radius">4</strong>
+                <input type="range" id="img-radius" min="1" max="16" step="1" value="4" />
+              </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Pure-JS GIF89a 12-bit LZW Export</h3>
+              <span class="status-pill ok" id="gif-verify-badge">LZW READY</span>
+            </div>
+            <p class="hint">Encodes the processed 128&times;128 output directly in the browser using our ported OMDI 12-bit LZW compressor (<code>gif_encoder.js</code>) with 256-level Grayscale Global Color Table and bit-exact round-trip verification.</p>
+            <div class="btn-group mt-12">
+              <button class="btn btn-accent" id="btn-export-gif">Export Result as GIF89a (.gif)</button>
+            </div>
+            <div class="metric-box mt-12" id="gif-stats">Click Export to generate and download a real GIF89a binary blob.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

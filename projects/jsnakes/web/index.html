@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="classic">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JSnakes! — Modernized 1998 Arcade Arena</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="../../../index.html">← Back to Portal</a>
+      <div class="brand">
+        <h1>JSnakes!</h1>
+        <span class="subtitle">Bernie Wieser · 1998 Legacy Modernization</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="theme-switch" role="group" aria-label="Sprite Theme">
+        <button id="btnThemeClassic" class="seg-btn active" type="button">🌿 Classic</button>
+        <button id="btnThemeCycles" class="seg-btn" type="button">⚡ Tron Cycles</button>
+      </div>
+      <button id="btnAudio" class="icon-btn active" type="button" title="Toggle Retro SFX">🔊 SFX On</button>
+      <button id="btnPause" class="action-btn" type="button">⏸ Pause</button>
+      <button id="btnRestart" class="action-btn primary" type="button">↻ Restart</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Sidebar: Match & Arena Configuration -->
+    <aside class="panel controls-panel">
+      <section class="panel-block">
+        <h2>Arena &amp; Mode</h2>
+        <label class="field">
+          <span>Level (11 Legacy Maps)</span>
+          <select id="mapSelect"></select>
+        </label>
+
+        <label class="field">
+          <span>Player Mode</span>
+          <select id="modeSelect">
+            <option value="1p">1P vs AI Bots</option>
+            <option value="2p">Local 2P + AI Bots</option>
+            <option value="demo">AI Spectator Demo</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>AI Opponents: <strong id="botCountLabel">3</strong></span>
+          <input id="botCountRange" type="range" min="1" max="7" value="3" />
+        </label>
+
+        <label class="field">
+          <span>Game Speed</span>
+          <select id="speedSelect">
+            <option value="280">Relaxed (280ms)</option>
+            <option value="210" selected>Classic (210ms)</option>
+            <option value="140">Fast (140ms)</option>
+            <option value="90">Turbo (90ms)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Evil Happies</span>
+          <select id="happySelect">
+            <option value="0" selected>Map Default</option>
+            <option value="1">Map + 1 Extra</option>
+            <option value="2">Map + 2 Extra</option>
+          </select>
+        </label>
+
+        <div class="btn-row">
+          <button id="btnNewMatch" class="action-btn full" type="button">🏆 New Match (Reset Scores)</button>
+        </div>
+      </section>
+
+      <section class="panel-block">
+        <h2>Touch / Mouse D-Pad (P1)</h2>
+        <div class="dpad" aria-label="Directional Pad">
+          <div></div>
+          <button class="dpad-btn" data-dir="1" type="button" title="North (W / Up)">▲</button>
+          <div></div>
+          <button class="dpad-btn" data-dir="3" type="button" title="West (A / Left)">◀</button>
+          <button class="dpad-btn center" id="dpadPause" type="button" title="Pause">⏯</button>
+          <button class="dpad-btn" data-dir="2" type="button" title="East (D / Right)">▶</button>
+          <button class="dpad-btn turn" data-turn="1" type="button" title="Turn Left (Z)">↺ L</button>
+          <button class="dpad-btn" data-dir="4" type="button" title="South (S / Down)">▼</button>
+          <button class="dpad-btn turn" data-turn="2" type="button" title="Turn Right (X)">R ↻</button>
+        </div>
+      </section>
+
+      <section class="panel-block compact-help">
+        <h2>Controls &amp; Rules</h2>
+        <ul>
+          <li><strong>P1 (Blue):</strong> WASD or Arrows · Z/X Turn</li>
+          <li><strong>P2 (Red):</strong> Arrow Keys (in 2P mode)</li>
+          <li><strong>Space / P:</strong> Pause · <strong>R:</strong> Restart</li>
+          <li><strong>Fruit:</strong> Lime +2 · Cherry +4 · Plum +6 · Apple +8</li>
+          <li><strong>Exit:</strong> Escape via border gates once all fruit is eaten (+10 first, +1/seg, −5 early!)</li>
+        </ul>
+      </section>
+    </aside>
+
+    <!-- Center Stage: HTML5 Canvas -->
+    <section class="stage-column">
+      <div class="hud-strip">
+        <div class="hud-pill">
+          <span class="hud-label">Map</span>
+          <strong id="hudMapName">Arena</strong>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">Fruit Left</span>
+          <strong id="hudFruit">0</strong>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">Happies</span>
+          <strong id="hudHappies">0</strong>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">Tick</span>
+          <strong id="hudTick">0</strong>
+        </div>
+        <div id="hudPhase" class="hud-phase">Eat all fruit!</div>
+      </div>
+
+      <div class="canvas-shell">
+        <canvas id="gameCanvas" width="600" height="600"></canvas>
+        <div id="overlayBanner" class="overlay hidden">
+          <div class="overlay-card">
+            <h2 id="overlayTitle">Round Complete</h2>
+            <p id="overlaySubtitle"></p>
+            <div class="overlay-actions">
+              <button id="btnOverlayRestart" class="action-btn primary" type="button">↻ Replay Arena</button>
+              <button id="btnOverlayNext" class="action-btn" type="button">Next Level →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Sidebar: Scoreboard & Gazebo Feed -->
+    <aside class="panel scoreboard-panel">
+      <section class="panel-block">
+        <h2>Scoreboard</h2>
+        <div id="scoreboardList" class="score-list"></div>
+      </section>
+
+      <section class="panel-block">
+        <h2>Garden Log</h2>
+        <div id="eventLog" class="event-log"></div>
+      </section>
+    </aside>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

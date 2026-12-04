@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JWorld Domination — Hex-Map Conquest Strategy</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="../../../index.html">← Back to Portal</a>
+      <img class="legacy-logo" src="./assets/sprites/jworld.gif" alt="JWorld Domination Logo" />
+      <div class="brand">
+        <h1>JWorld Domination</h1>
+        <span class="subtitle">1999 Hex-Map Conquest · Original 15 GIF Sprites</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <label class="inline-select">
+        <span>Map</span>
+        <select id="presetSelect">
+          <option value="archipelago">Archipelago</option>
+          <option value="continents">Twin Continents</option>
+          <option value="strait">The Strait</option>
+        </select>
+      </label>
+      <label class="inline-select">
+        <span>Factions</span>
+        <select id="factionSelect">
+          <option value="2">2 (1v1)</option>
+          <option value="3">3 (Free-For-All)</option>
+        </select>
+      </label>
+      <label class="inline-select">
+        <span>Zoom</span>
+        <select id="zoomSelect">
+          <option value="2">2× Pixel</option>
+          <option value="3" selected>3× Pixel</option>
+          <option value="4">4× Pixel</option>
+        </select>
+      </label>
+      <button id="btnFog" class="action-btn" type="button" title="Toggle Darkness (Fog of War)">🌫 Fog: Off</button>
+      <button id="btnAutoTick" class="action-btn" type="button" title="Toggle Real-Time Auto-Tick">⏱ Auto-Tick: Off</button>
+      <button id="btnEndTurn" class="action-btn primary" type="button">⏭ End Turn (AI)</button>
+      <button id="btnNewMap" class="action-btn" type="button">🗺 New Map</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Column: Global Overview, Factions & Legend -->
+    <aside class="panel left-panel">
+      <section class="panel-block">
+        <h2>Global Overview</h2>
+        <canvas id="minimapCanvas" width="240" height="150"></canvas>
+        <div id="factionBar" class="faction-bar"></div>
+      </section>
+
+      <section class="panel-block">
+        <h2>War Room News</h2>
+        <div id="newsFeed" class="news-feed"></div>
+      </section>
+
+      <section class="panel-block">
+        <h2>Unit &amp; Terrain Legend</h2>
+        <div id="unitLegend" class="legend-grid"></div>
+      </section>
+    </aside>
+
+    <!-- Center Stage: Interactive Hex Map -->
+    <section class="stage-column">
+      <div class="hud-strip">
+        <div class="hud-pill">
+          <span class="hud-label">Turn</span>
+          <strong id="hudTurn">1</strong>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">Your Cities</span>
+          <strong id="hudCities">1</strong>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">Your Units</span>
+          <strong id="hudUnits">4</strong>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">Ready</span>
+          <strong id="hudReady">4</strong>
+        </div>
+        <div class="hud-hint" id="hudHint">Click a blue unit to move/attack, or click a blue city to set production.</div>
+      </div>
+
+      <div class="canvas-shell">
+        <canvas id="hexCanvas" width="940" height="660"></canvas>
+        <div id="victoryOverlay" class="overlay hidden">
+          <div class="overlay-card">
+            <img class="overlay-logo" src="./assets/sprites/jworld.gif" alt="JWorld Domination" />
+            <h2 id="victoryTitle">World Domination!</h2>
+            <p id="victorySubtitle"></p>
+            <div class="overlay-actions">
+              <button id="btnVictoryNew" class="action-btn primary" type="button">🗺 New Campaign</button>
+              <button id="btnVictoryClose" class="action-btn" type="button">Inspect Map</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Tile / Unit / City Production Inspector -->
+    <aside class="panel right-panel">
+      <section class="panel-block">
+        <h2>Tile &amp; Unit Inspector</h2>
+        <div id="tileInspector" class="inspector-body">
+          <p class="muted">Select any hex on the map to inspect terrain, garrison, fuel, and combat specs.</p>
+        </div>
+      </section>
+
+      <section class="panel-block" id="cityPanel">
+        <h2>City Production</h2>
+        <div id="cityInspector" class="inspector-body">
+          <p class="muted">Click an Azure Alliance city to assign its production queue (seaside cities unlock Naval vessels).</p>
+        </div>
+      </section>
+
+      <section class="panel-block compact-help">
+        <h2>Tactical Brief</h2>
+        <ul>
+          <li><strong>Capture Cities:</strong> Move <em>Infantry</em> onto neutral/enemy cities.</li>
+          <li><strong>Refuel &amp; Repair:</strong> Cities repair (+3 HP/turn) &amp; refuel; <em>Carriers</em> refuel adjacent Planes/Missiles.</li>
+          <li><strong>Stealth &amp; Recon:</strong> <em>Submarines</em> stay hidden unless spotted by <em>Destroyers</em> or <em>Planes</em>.</li>
+          <li><strong>Shore Fire:</strong> <em>Warships</em> bombard sea &amp; coastal land targets from 2 hexes away.</li>
+          <li><strong>Shortcut:</strong> Press <strong>Space</strong> to End Turn, <strong>Tab</strong> to cycle ready units.</li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

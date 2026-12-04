@@ -1,0 +1,307 @@
+{
+  "title": "Octavian & Legacy Codebase Archive — Modernized Suite",
+  "generated": "2026-12-02",
+  "archiveStats": {
+    "legacyFoldersArchived": 7,
+    "preservedSourceAndDataFiles": 3948,
+    "removedBinaryFiles": 1044,
+    "removedBinaryMB": 329.74
+  },
+  "themes": [
+    {
+      "id": "Aquatic Chemistry",
+      "description": "Morel & Hering tableau equilibrium, solid-phase precipitation, and Crank-Nicolson aquatic speciation kinetics.",
+      "color": "#14b8a6"
+    },
+    {
+      "id": "Chemistry & Thermodynamics",
+      "description": "Reid-Prausnitz-Poling pure component properties, TBS cubic EOS, 105-element periodic table, and SI dimensional units.",
+      "color": "#38bdf8"
+    },
+    {
+      "id": "Numerical & Imaging",
+      "description": "Splines, calculus, Simplex LP, real/complex matrices, 2D FFT image processing, and GIF89a LZW encoding.",
+      "color": "#a78bfa"
+    },
+    {
+      "id": "Risk & HSE",
+      "description": "WRSSI Risk Matrix Toolkit (UC1-UC10), EnCana ITS7 HSE incident classification, and Western Canadian oilfield coordinates.",
+      "color": "#f59e0b"
+    },
+    {
+      "id": "Games & Demos",
+      "description": "Playable HTML5 remakes of JSnakes & JWorld Domination using original maps/sprites, plus WineRate and BazEQ.",
+      "color": "#fb7185"
+    },
+    {
+      "id": "Developer Utilities",
+      "description": "Solium stock-option vesting calculator, genealogy trees, DES/KeyUtil/UU/u-law codecs, parsers, and SQLite portfolio explorer.",
+      "color": "#34d399"
+    }
+  ],
+  "projects": [
+    {
+      "id": "kinetql",
+      "name": "KINETQL / JAVEQUIL",
+      "tagline": "Tableau-based aquatic chemical equilibrium, solid-phase precipitation, and coupled kinetic speciation solver.",
+      "theme": "Aquatic Chemistry",
+      "era": "1997–2012",
+      "accent": "#14b8a6",
+      "stack": ["HTML/JS Demo", "Python Package", "Agent Skill"],
+      "legacySources": [
+        "turf/Hudson/KINETQL/KINETQL/",
+        "turf/Hudson/KINETQL_SRC_083112/KINETEQL/",
+        "turf/Hudson/java/sample1 & sample2 (JAVEQUIL)"
+      ],
+      "highlights": [
+        "Global log-space Newton-Raphson + Armijo backtracking line search",
+        "JAVEQUIL solid-phase saturation switching (UNDERSATURATED ↔ SATURATED)",
+        "Crank-Nicolson + Bulirsch-Stoer kinetics with rnPair & Q/K step control",
+        "Built-in 14-species Hg²⁺–Cl⁻–cysteine–H⁺, carbonate, Fe(OH)₃(s) & metal-ligand presets"
+      ],
+      "demoUrl": "projects/kinetql/web/index.html",
+      "specUrl": "projects/kinetql/SPEC.md",
+      "readmeUrl": "projects/kinetql/README.md",
+      "skillUrl": "skills/kinetql/SKILL.md",
+      "cliExample": "py -m kinetql equil --preset hg_cl_cysteine",
+      "pythonPath": "projects/kinetql/python",
+      "tests": {
+        "python": "py -m unittest discover -s projects/kinetql/python/tests -v",
+        "node": "node --test projects/kinetql/tests/solver.test.mjs"
+      }
+    },
+    {
+      "id": "chem-thermo",
+      "name": "OMDI Chem-Thermo & Units",
+      "tagline": "618-compound RPP thermodynamics, TBS cubic EOS, 105-element periodic table, and SI dimensional-analysis engine.",
+      "theme": "Chemistry & Thermodynamics",
+      "era": "1997–2003",
+      "accent": "#38bdf8",
+      "stack": ["HTML/JS Demo", "Python Package", "Agent Skill"],
+      "legacySources": [
+        "turf/omdi/Excel/PureComponents & turf/omdi/OMDIPure",
+        "turf/omdi/OMDIElem & turf/omdi/Excel/OMDIElem",
+        "turf/omdi/OMDIUnit & turf/omdi/OMDIContent"
+      ],
+      "highlights": [
+        "618 compounds extracted from legacy RPP C tables (Wagner, Antoine, FKT, Pitzer ΔHv, Cp)",
+        "Trebble-Bishnoi-Salim (TBS) 4-parameter cubic EOS analytical Cardano Z-factor solver",
+        "105 elements + 287 isotopes + recursive hydrate chemical formula molar-mass parser",
+        "162 units & 20 SI prefixes with 7-SI-dimension algebra and [unit]-aware expression evaluator"
+      ],
+      "demoUrl": "projects/chem-thermo/web/index.html",
+      "specUrl": "projects/chem-thermo/SPEC.md",
+      "readmeUrl": "projects/chem-thermo/README.md",
+      "skillUrl": "skills/chem-thermo/SKILL.md",
+      "cliExample": "py -m omdi_chem eos --compound Water --T 450 --P 5",
+      "pythonPath": "projects/chem-thermo/python",
+      "tests": {
+        "python": "py -m unittest discover -s projects/chem-thermo/python/tests -v",
+        "node": "node --test projects/chem-thermo/tests/engine.test.mjs"
+      }
+    },
+    {
+      "id": "numerical-imaging",
+      "name": "OMDI Numerical & 2D Imaging Lab",
+      "tagline": "Splines, calculus, Simplex LP, real & complex matrix algebra, 2D FFT image processing, and GIF89a LZW codec.",
+      "theme": "Numerical & Imaging",
+      "era": "1997–2001",
+      "accent": "#a78bfa",
+      "stack": ["HTML/JS Demo", "Python Package", "Agent Skill"],
+      "legacySources": [
+        "turf/omdi/Excel/MathTools & turf/omdi/Excel/Matrix",
+        "turf/omdi/Excel/ImagProc & turf/omdi/Excel/OMDI Imag",
+        "turf/omdi/OMDIMath & turf/omdi/gif"
+      ],
+      "highlights": [
+        "Cubic/bicubic splines, PolyFit/ExpFit, Romberg/Gauss-Laguerre, RK4 ODE & Brent root finder",
+        "Two-phase Simplex LP solver with interactive 2D feasible region plotting",
+        "Real & complex matrix multiply, power, Gauss-Jordan RREF, inverse & determinant",
+        "2D radix-2 FFT filtering, Sobel/Prewitt edge detection & pure-Python/JS GIF89a LZW encoder"
+      ],
+      "demoUrl": "projects/numerical-imaging/web/index.html",
+      "specUrl": "projects/numerical-imaging/SPEC.md",
+      "readmeUrl": "projects/numerical-imaging/README.md",
+      "skillUrl": "skills/numerical-imaging/SKILL.md",
+      "cliExample": "py -m omdi_math simplex --json '{\"c\":[3,5],\"A\":[[1,0],[0,2],[3,2]],\"b\":[4,12,18]}'",
+      "pythonPath": "projects/numerical-imaging/python",
+      "tests": {
+        "python": "py -m unittest discover -s projects/numerical-imaging/python/tests -v",
+        "node": "node --test projects/numerical-imaging/tests/numerical.test.mjs"
+      }
+    },
+    {
+      "id": "risk-hse",
+      "name": "WRSSI Risk Matrix & ITS7 HSE Toolkit",
+      "tagline": "Interactive 10-use-case Risk Matrix Designer, Boiler Feed-Water assessment, EnCana ITS7 classifier & DLS/LSD converter.",
+      "theme": "Risk & HSE",
+      "era": "2005–2012",
+      "accent": "#f59e0b",
+      "stack": ["HTML/JS Demo"],
+      "legacySources": [
+        "turf/Risk Analysis Toolkit/ (risk_matrix_design.docx, risk templates.xlsx, water quality risk scenario.docx)",
+        "turf/Work/XYPlot/ (EnCana ITS7 classifications.xml, LSD/NTS/PLS/LATLON, migrate.sql)"
+      ],
+      "highlights": [
+        "4 authentic WRSSI templates: General Aviation 5×5, Policy Implementation 5×5, Boiler Feed-Water & ISO 26000",
+        "Full UC1–UC10 designer with editable heat maps, assessment audit log, XML/JSON & Share URI export",
+        "All 15 EnCana ITS7 HSE classifications (51 subtypes), 3-tier root-cause matrix & Alberta OHS reportability advisor",
+        "Western Canadian LSD (serpentine DLS grid + WGS84 centroid), NTS, US PLS & DMS ↔ Decimal converter"
+      ],
+      "demoUrl": "projects/risk-hse/web/index.html",
+      "specUrl": "projects/risk-hse/SPEC.md",
+      "readmeUrl": "projects/risk-hse/README.md",
+      "skillUrl": null,
+      "cliExample": null,
+      "pythonPath": null,
+      "tests": {
+        "python": null,
+        "node": "node --test projects/risk-hse/tests/risk_hse.test.mjs"
+      }
+    },
+    {
+      "id": "jsnakes",
+      "name": "JSnakes! HTML5 Arcade",
+      "tagline": "Playable HTML5 Canvas remake of the 1998 8-snake arcade game using all 11 original maps and 284 GIF sprites.",
+      "theme": "Games & Demos",
+      "era": "1998–2003",
+      "accent": "#fb7185",
+      "stack": ["HTML/JS Demo"],
+      "legacySources": [
+        "turf/omdi/JSnakes/ (Client, Common, Server, maps, images, cycles)",
+        "turf/octavian/jsnake/ (jsnake.html, jstech.html)"
+      ],
+      "highlights": [
+        "Loads all 11 authentic ASCII .map arenas (25×25 & 35×35) and both Classic (142 GIFs) & Tron Cycles (142 GIFs) themes",
+        "All 8 named snakes (Blue, Red, Mojo, Pinky, Sky, Goldy, Sunny, Hanky), fruits & bouncing Evil Happies",
+        "1P vs BFS-lookahead AI bots, Local 2P (WASD + Arrows) + AI, or AI Spectator Demo mode",
+        "Live Garden Scoreboard, WebAudio retro SFX & touch/mouse D-pad controls"
+      ],
+      "demoUrl": "projects/jsnakes/web/index.html",
+      "specUrl": "projects/jsnakes/SPEC.md",
+      "readmeUrl": "projects/jsnakes/README.md",
+      "skillUrl": null,
+      "cliExample": null,
+      "pythonPath": null,
+      "tests": {
+        "python": null,
+        "node": "node --test projects/jsnakes/tests/jsnakes.test.mjs"
+      }
+    },
+    {
+      "id": "jworld-domination",
+      "name": "JWorld Domination",
+      "tagline": "Realized HTML5 hex-map tactical strategy prototype built from the 1999 design spec and original 15 GIF sprites.",
+      "theme": "Games & Demos",
+      "era": "1999",
+      "accent": "#f97316",
+      "stack": ["HTML/JS Demo"],
+      "legacySources": [
+        "turf/octavian/jwd/ (jwd.html design spec + 15 original terrain & unit GIF sprites)"
+      ],
+      "highlights": [
+        "Flat-topped odd-q hex grid with east-west world wraparound & 3 map presets (Archipelago, Twin Continents, Strait)",
+        "All 5 terrain types & 9 unit classes (Infantry, Artillery, Missile, Plane, Destroyer, Transport, Sub, Carrier, Warship)",
+        "Transport embark/unload, carrier/city refueling, stealth submarine spotting, Fog of War & coastal production",
+        "Turn-based or real-time Auto-Tick mode against an AI commander with interactive global minimap"
+      ],
+      "demoUrl": "projects/jworld-domination/web/index.html",
+      "specUrl": "projects/jworld-domination/SPEC.md",
+      "readmeUrl": "projects/jworld-domination/README.md",
+      "skillUrl": null,
+      "cliExample": null,
+      "pythonPath": null,
+      "tests": {
+        "python": null,
+        "node": "node --test projects/jworld-domination/tests/jwd.test.mjs"
+      }
+    },
+    {
+      "id": "winerate",
+      "name": "WineRate & MicroBartender",
+      "tagline": "Exact 12-criterion 0–100 wine sensory calculator with 6-axis radar chart, cellar log, and event bar stocking planner.",
+      "theme": "Games & Demos",
+      "era": "1997–1999",
+      "accent": "#e11d48",
+      "stack": ["HTML/JS Demo"],
+      "legacySources": [
+        "turf/WineRate/ (winerate.java, winerate.html)",
+        "turf/octavian/cgi-ubin-data/ (smb.dat, pre-sc.txt, post-sc.txt)"
+      ],
+      "highlights": [
+        "Preserves exact 12-criterion weighting & integer score calculation from winerate.java (v1.1)",
+        "Interactive 6-axis SVG Sensory Radar Chart (Visual, Olfactory, Tactile, Taste, Flavor, Impression)",
+        "Persistent Tasting Cellar with side-by-side radar comparison and CSV/JSON export",
+        "MicroBartender Event Stocking Calculator + decoded 11-category / 121-node smb.dat ingredient taxonomy"
+      ],
+      "demoUrl": "projects/winerate/web/index.html",
+      "specUrl": "projects/winerate/SPEC.md",
+      "readmeUrl": "projects/winerate/README.md",
+      "skillUrl": null,
+      "cliExample": null,
+      "pythonPath": null,
+      "tests": {
+        "python": null,
+        "node": "node --test projects/winerate/tests/winerate.test.mjs"
+      }
+    },
+    {
+      "id": "bazeq",
+      "name": "BazEQ — EverQuest Bazaar Studio",
+      "tagline": "EverQuest BZR_*.ini trader price editor, bzrlog_*.txt sales analytics, multi-trader merge & PGSC currency converter.",
+      "theme": "Games & Demos",
+      "era": "2003",
+      "accent": "#eab308",
+      "stack": ["HTML/JS Demo"],
+      "legacySources": [
+        "turf/omdi/Bazeq/ (Bazeq.java, BazarTableModel.java, LogTableModel.java, PGSCValue.java)"
+      ],
+      "highlights": [
+        "Exact base-10 Platinum/Gold/Silver/Copper (1p=10g=100s=1000c) parser, formatter & arithmetic",
+        "Drag-and-drop BZR_<player>_<server>.ini & bzrlog_*.txt parsing plus preloaded sample traders",
+        "Multi-trader price merging (highest/lowest/average) and cross-server arbitrage diff table",
+        "Sales log analytics dashboard with SVG daily revenue chart, top items & top buyers"
+      ],
+      "demoUrl": "projects/bazeq/web/index.html",
+      "specUrl": "projects/bazeq/SPEC.md",
+      "readmeUrl": "projects/bazeq/README.md",
+      "skillUrl": null,
+      "cliExample": null,
+      "pythonPath": null,
+      "tests": {
+        "python": null,
+        "node": "node --test projects/bazeq/tests/bazeq.test.mjs"
+      }
+    },
+    {
+      "id": "dev-utilities",
+      "name": "OMDI Dev Utilities & Codec Workbench",
+      "tagline": "Solium stock-option vesting calculator, genealogy trees, DES/KeyUtil/UU/u-law codecs, parsers & SQLTest portfolio dumper.",
+      "theme": "Developer Utilities",
+      "era": "1997–2015",
+      "accent": "#34d399",
+      "stack": ["HTML/JS Demo", "Python Package", "Agent Skill"],
+      "legacySources": [
+        "turf/Work/Solium/ (VestCalc + 6 TestNG fixtures)",
+        "turf/omdi/genedit/ & turf/omdi/SQLTest/",
+        "turf/omdi/OMDISecurity, OMDINet, OMDIUtil, turf/omdi2/Java/OmdiUtil, turf/octavian/jsnake/snd2sun"
+      ],
+      "highlights": [
+        "Exact Decimal port of Solium VestCalc validated against all 6 original .test fixtures",
+        "Balanced n-ary Genealogy Tree (3-normal / 6-Diamond) with interactive SVG visualizer & swap",
+        "Pure-Python/JS 16-round DES (NIST/FIPS verified), KeyUtil, UUCoder & Sun .au u-law synthesizer",
+        "Multi-format DateParser, 9-state XMLReader, 16-byte GUID, NumberScanner & SQLite 23-project portfolio dumper"
+      ],
+      "demoUrl": "projects/dev-utilities/web/index.html",
+      "specUrl": "projects/dev-utilities/SPEC.md",
+      "readmeUrl": "projects/dev-utilities/README.md",
+      "skillUrl": "skills/dev-utilities/SKILL.md",
+      "cliExample": "py -m omdi_utils vestcalc --file projects/dev-utilities/data/solium_fixtures/input3.test",
+      "pythonPath": "projects/dev-utilities/python",
+      "tests": {
+        "python": "py -m unittest discover -s projects/dev-utilities/python/tests -v",
+        "node": "node --test projects/dev-utilities/tests/utils_engine.test.mjs"
+      }
+    }
+  ]
+}

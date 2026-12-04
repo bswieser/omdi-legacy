@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Octavian &amp; Legacy Codebase Portal — Modernized Suite</title>
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <div class="shell">
+    <div id="warnBanner" class="banner-warn">
+      <strong>Local server recommended:</strong> Run <code>py serve.py</code> in <code>D:\legacy</code> and open
+      <code>http://127.0.0.1:8000/index.html</code> so all JSON datasets, sprites, maps, and Markdown docs load without browser <code>file://</code> CORS restrictions.
+    </div>
+
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <span class="eyebrow">Octavian Micro Development · Hudson · WRSSI · Work Archive</span>
+          <h1>Legacy Codebase Modernization Portal</h1>
+          <p class="hero-sub">
+            Nine self-contained modernized engineering, scientific, risk/HSE, arcade, and developer-utility projects rebuilt from
+            1997–2015 C++, Java, Excel XLL, and specification archives — complete with interactive HTML5/JS demos, Python CLI packages,
+            agent skills, technical specifications, and automated test suites.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn" data-doc="mcp/README.md" data-title="MCP Service & API Docs (mcp/README.md)">MCP API Docs</button>
+          <button class="btn" data-doc="README.md" data-title="Root README.md">Root README</button>
+          <a class="btn" href="projects.json" target="_blank" rel="noopener">projects.json</a>
+        </div>
+      </div>
+      <div id="statsRow" class="stats-row"></div>
+    </header>
+
+    <section class="toolbar" aria-label="Filter projects">
+      <div class="toolbar-row">
+        <div class="search-box">
+          <input id="searchInput" type="search" placeholder="Search projects, algorithms, datasets, legacy folders (e.g. TBS, KINETQL, GIF89a, LSD, Solium, JSnakes)...">
+        </div>
+        <div id="stackPills" class="pill-group"></div>
+      </div>
+      <div class="toolbar-row">
+        <div id="themePills" class="pill-group"></div>
+      </div>
+    </section>
+
+    <main id="projectGrid" class="grid" aria-live="polite"></main>
+
+    <section class="section-block" id="mcpSection">
+      <div class="mcp-header">
+        <div>
+          <h2>Live MCP Agent Service &amp; API</h2>
+          <p class="section-sub" style="margin-bottom:0;">
+            Model Context Protocol (<code>2025-03-26</code>) server exposing <strong>14 typed scientific &amp; engineering tools</strong> and <strong>5 skill/catalog resources</strong> over both <strong>Streamable HTTP</strong> (<code>/legacy/mcp</code>) and local <strong>stdio</strong>.
+          </p>
+        </div>
+        <span id="mcpStatusPill" class="mcp-status checking">Checking /mcp/health…</span>
+      </div>
+
+      <div class="mcp-grid">
+        <div class="mcp-panel">
+          <h3>Remote MCP Client Config (Streamable HTTP)</h3>
+          <p class="mcp-note">Drop into <code>mcp_config.json</code> for Antigravity, Claude, Cursor, or VS Code — zero local setup required:</p>
+          <pre id="mcpRemoteSnippet" class="mcp-code"></pre>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.65rem;">
+            <button id="btnCopyRemoteMcp" class="btn">Copy Remote Config</button>
+            <button class="btn" data-doc="mcp/README.md" data-title="MCP Service & API Documentation">Read Full MCP Docs</button>
+            <a id="mcpHealthLink" class="btn" href="mcp/health" target="_blank" rel="noopener">GET /mcp/health ↗</a>
+          </div>
+        </div>
+
+        <div class="mcp-panel">
+          <h3>Interactive Live MCP Tester</h3>
+          <p class="mcp-note">Send a real JSON-RPC 2.0 <code>POST</code> directly to this server's <code>./mcp</code> endpoint:</p>
+          <div class="mcp-try-row">
+            <select id="mcpSampleSelect">
+              <option value="tools_list">tools/list — Discover all 14 MCP tools</option>
+              <option value="molar_mass">chem_molar_mass — CuSO4.5H2O</option>
+              <option value="kinetql_equil">kinetql_equil — carbonate_ph (pH 7.0)</option>
+              <option value="tbs_eos">chem_tbs_eos — Water (450 K, 0.5 MPa)</option>
+              <option value="simplex">math_simplex — max 3x + 5y</option>
+              <option value="vestcalc">util_vestcalc — Solium fixture input1</option>
+            </select>
+            <button id="btnRunMcpTest" class="btn btn-primary" style="--card-accent:#14b8a6;">Run Live Call</button>
+          </div>
+          <pre id="mcpTestOutput" class="mcp-code mcp-output">Click "Run Live Call" to query the MCP JSON-RPC endpoint.</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <h2>Agent Skills &amp; Python CLI Tools</h2>
+      <p class="section-sub">
+        Four scientific and developer-utility packages include ready-to-use <code>SKILL.md</code> manifests under <code>D:\legacy\skills\</code>
+        and structured JSON CLIs runnable directly via <code>py -m &lt;module&gt;</code>.
+      </p>
+      <div id="skillsGrid" class="skills-grid"></div>
+    </section>
+
+    <section class="section-block">
+      <h2>Legacy Source Archive (<code>turf\</code>) Provenance</h2>
+      <p class="section-sub">
+        All original source code, documentation, Excel templates, maps, GIF sprites, audio assets, and personal/site archives are preserved under
+        <code>D:\legacy\turf\</code>. Compiled binaries, bytecode, IDE caches (<code>.xll</code>, <code>.dll</code>, <code>.exe</code>, <code>.class</code>,
+        <code>.jar</code>, <code>.obj</code>, <code>.pch</code>), and the stripped stock Tomcat 5.5.4 folder were removed (<strong>329.74 MB</strong> reclaimed).
+      </p>
+      <div style="overflow-x:auto;">
+        <table class="archive-table">
+          <thead>
+            <tr>
+              <th>Archived Folder</th>
+              <th>Original Scope</th>
+              <th>Modernized Project(s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>turf/Hudson/</code></td>
+              <td>KINETQL / KINETEQL C++ aquatic speciation XLL &amp; JAVEQUIL decompiled Java applets</td>
+              <td><a href="projects/kinetql/web/index.html">KINETQL / JAVEQUIL</a></td>
+            </tr>
+            <tr>
+              <td><code>turf/omdi/</code> &amp; <code>turf/omdi2/</code></td>
+              <td>OMDI Excel C++ add-ins (PureComponents, OMDIElem, OMDIUnit, MathTools, Matrix, ImagProc, OMDI Imag) &amp; Java libraries (OMDI*, JSnakes, Bazeq, SQLTest, gif, genedit)</td>
+              <td>
+                <a href="projects/chem-thermo/web/index.html">Chem-Thermo</a> ·
+                <a href="projects/numerical-imaging/web/index.html">Numerical &amp; Imaging</a> ·
+                <a href="projects/jsnakes/web/index.html">JSnakes</a> ·
+                <a href="projects/bazeq/web/index.html">BazEQ</a> ·
+                <a href="projects/dev-utilities/web/index.html">Dev Utilities</a>
+              </td>
+            </tr>
+            <tr>
+              <td><code>turf/Risk Analysis Toolkit/</code></td>
+              <td>WRSSI Risk Matrix 10-use-case design doc, General Aviation &amp; Policy 5×5 Excel templates, Boiler Feed-Water scenario, Alberta OHS notes</td>
+              <td><a href="projects/risk-hse/web/index.html">WRSSI Risk Matrix &amp; ITS7 HSE</a></td>
+            </tr>
+            <tr>
+              <td><code>turf/Work/</code></td>
+              <td>EnCana ITS7 HSE incident system (<code>XYPlot</code>), reusable <code>DateParser</code>/<code>XMLReader</code>, and 2015 <code>Solium</code> VestCalc coding suite</td>
+              <td>
+                <a href="projects/risk-hse/web/index.html">WRSSI Risk Matrix &amp; ITS7 HSE</a> ·
+                <a href="projects/dev-utilities/web/index.html">Dev Utilities</a>
+              </td>
+            </tr>
+            <tr>
+              <td><code>turf/WineRate/</code></td>
+              <td>MicroBartender 12-criterion wine sensory rating Java applet</td>
+              <td><a href="projects/winerate/web/index.html">WineRate &amp; MicroBartender</a></td>
+            </tr>
+            <tr>
+              <td><code>turf/octavian/</code></td>
+              <td>1997–2003 Octavian corporate docs/datasheets, <code>jwd</code> game spec &amp; sprites, <code>snd2sun</code> C µ-law converter, MicroBartender <code>smb.dat</code>, plus preserved personal/portfolio archives</td>
+              <td>
+                <a href="projects/jworld-domination/web/index.html">JWorld Domination</a> ·
+                <a href="projects/winerate/web/index.html">WineRate</a> ·
+                <a href="projects/dev-utilities/web/index.html">Dev Utilities</a> ·
+                Docs across OMDI suites
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Run <code>py serve.py</code> to browse locally · Run <code>py run_all_tests.py</code> to verify all Python &amp; Node.js test suites
+    </footer>
+  </div>
+
+  <!-- Markdown Documentation Modal -->
+  <div id="docModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="docModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div id="docModalTitle" class="modal-title">Document</div>
+        <div style="display:flex;gap:0.5rem;">
+          <a id="docModalRawLink" class="btn" href="#" target="_blank" rel="noopener">Open Raw</a>
+          <button id="docModalClose" class="btn">Close</button>
+        </div>
+      </div>
+      <div id="docModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="portal.js"></script>
+</body>
+</html>

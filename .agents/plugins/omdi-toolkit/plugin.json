@@ -1,0 +1,6 @@
+{
+  "name": "omdi-toolkit",
+  "version": "1.0.0",
+  "description": "OMDI & KINETQL modernized scientific, numerical, and developer utility MCP tools + skills.",
+  "mcpServers": "./mcp_config.json"
+}

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WineRate &amp; MicroBartender — Sensory Sommelier Suite</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a class="back-link" href="../../../index.html">← Back to Portal</a>
+        <div>
+          <h1 class="brand-title">🍷 WineRate &amp; MicroBartender</h1>
+          <span class="brand-sub">12-Criterion Sensory Scorer (winerate.java v1.1) &amp; Event Bar Planner</span>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="WineRate views">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="calculator">Wine Rating Calculator</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="cellar">Tasting Cellar &amp; Comparison</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="stocking">MicroBartender Stocking</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: WINE RATING CALCULATOR -->
+    <section id="tab-calculator" class="tab-panel active" role="tabpanel">
+      <div class="calc-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">12 Sensory Evaluation Criteria</h2>
+              <span class="card-subtitle">Exact 1999 winerate.java weights (80 raw pts → 0–100 scale) &amp; 1997 tasting guidance</span>
+            </div>
+            <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="btn-reset-okay" title="Reset all 12 criteria to Okay (50)">Reset to Okay</button>
+              <button type="button" class="btn btn-sm" id="btn-set-excellent" title="Set all criteria to Excellent (100)">All Excellent</button>
+            </div>
+          </div>
+          <div id="criteria-container"></div>
+        </div>
+
+        <aside class="sticky-col">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Sensory Score &amp; Radar Profile</h2>
+              <span class="card-subtitle" id="editing-indicator">New Tasting</span>
+            </div>
+
+            <div class="score-hero">
+              <div class="dial-wrap" id="score-dial"></div>
+              <div>
+                <div class="tier-badge" id="tier-badge">Average</div>
+                <p class="score-meta" id="tier-desc">Acceptable, uncomplicated pouring</p>
+                <div class="score-formula" id="score-formula">raw 40 / 80 → floor(40×100/80) = 50</div>
+              </div>
+            </div>
+
+            <div class="radar-box">
+              <div id="calc-radar"></div>
+              <div class="axis-bars" id="calc-axis-bars"></div>
+            </div>
+
+            <form id="wine-form">
+              <input type="hidden" id="wine-id" value="" />
+              <div class="form-grid">
+                <div class="form-field full">
+                  <label class="field-label" for="wine-name">Wine Name *</label>
+                  <input type="text" id="wine-name" placeholder="e.g. Château Margaux Pavillon Rouge" required />
+                </div>
+                <div class="form-field">
+                  <label class="field-label" for="wine-winery">Winery / Producer</label>
+                  <input type="text" id="wine-winery" placeholder="e.g. Château Margaux" />
+                </div>
+                <div class="form-field">
+                  <label class="field-label" for="wine-vintage">Vintage</label>
+                  <input type="number" id="wine-vintage" min="1900" max="2035" placeholder="2020" />
+                </div>
+                <div class="form-field">
+                  <label class="field-label" for="wine-varietal">Varietal / Blend</label>
+                  <input type="text" id="wine-varietal" placeholder="e.g. Cabernet Sauvignon" />
+                </div>
+                <div class="form-field">
+                  <label class="field-label" for="wine-style">Style</label>
+                  <select id="wine-style">
+                    <option value="Red">Red</option>
+                    <option value="White">White</option>
+                    <option value="Rosé">Rosé</option>
+                    <option value="Sparkling">Sparkling</option>
+                    <option value="Dessert">Dessert / Ice</option>
+                    <option value="Fortified">Fortified</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label class="field-label" for="wine-region">Region / Appellation</label>
+                  <input type="text" id="wine-region" placeholder="e.g. Napa Valley / Bordeaux" />
+                </div>
+                <div class="form-field">
+                  <label class="field-label" for="wine-price">Price</label>
+                  <input type="text" id="wine-price" placeholder="$42" />
+                </div>
+                <div class="form-field full">
+                  <label class="field-label" for="wine-notes">Tasting Notes</label>
+                  <textarea id="wine-notes" placeholder="Aromatics, finish, food pairing ideas..."></textarea>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary" id="btn-save-cellar">Save to Cellar Log</button>
+                <button type="button" class="btn" id="btn-clear-form">New Entry</button>
+              </div>
+            </form>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: TASTING CELLAR & COMPARISON -->
+    <section id="tab-cellar" class="tab-panel" role="tabpanel">
+      <div class="cellar-layout">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Tasting Cellar Log</h2>
+              <span class="card-subtitle" id="cellar-count">0 tastings saved</span>
+            </div>
+            <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="btn-export-csv">Export CSV</button>
+              <button type="button" class="btn btn-sm" id="btn-export-json">Export JSON</button>
+              <label class="btn btn-sm" for="import-json-input" style="cursor:pointer;">Import JSON</label>
+              <input type="file" id="import-json-input" accept=".json,application/json" style="display:none;" />
+              <button type="button" class="btn btn-sm" id="btn-reset-samples">Restore Samples</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <input type="search" id="cellar-search" placeholder="Search winery, varietal, region, vintage, notes..." />
+            <select id="cellar-style-filter" aria-label="Filter by style">
+              <option value="ALL">All Styles</option>
+              <option value="Red">Red</option>
+              <option value="White">White</option>
+              <option value="Rosé">Rosé</option>
+              <option value="Sparkling">Sparkling</option>
+              <option value="Dessert">Dessert</option>
+              <option value="Fortified">Fortified</option>
+            </select>
+            <select id="cellar-sort" aria-label="Sort cellar">
+              <option value="score-desc">Highest Score</option>
+              <option value="score-asc">Lowest Score</option>
+              <option value="date-desc">Most Recent</option>
+              <option value="name-asc">Name A–Z</option>
+            </select>
+          </div>
+
+          <div class="cellar-list" id="cellar-list"></div>
+        </div>
+
+        <aside class="sticky-col">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Side-by-Side Radar Comparison</h2>
+              <span class="card-subtitle">6-Axis Sensory Overlay</span>
+            </div>
+
+            <div class="compare-selects">
+              <div class="form-field">
+                <label class="field-label" for="compare-a">Wine A (Burgundy)</label>
+                <select id="compare-a"></select>
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="compare-b">Wine B (Gold)</label>
+                <select id="compare-b"></select>
+              </div>
+            </div>
+
+            <div class="radar-box">
+              <div class="compare-legend" id="compare-legend"></div>
+              <div id="compare-radar"></div>
+            </div>
+
+            <table class="delta-table">
+              <thead>
+                <tr>
+                  <th>Sensory Axis</th>
+                  <th class="num">Wine A</th>
+                  <th class="num">Wine B</th>
+                  <th class="num">Δ (A−B)</th>
+                </tr>
+              </thead>
+              <tbody id="compare-table-body"></tbody>
+            </table>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 3: MICROBARTENDER STOCKING CALCULATOR -->
+    <section id="tab-stocking" class="tab-panel" role="tabpanel">
+      <div class="stock-layout">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Event Parameters</h2>
+              <span class="card-subtitle">Inspired by MicroBartender stokcalc &amp; post-sc.txt</span>
+            </div>
+          </div>
+
+          <div class="range-row">
+            <div class="range-head">
+              <label for="st-guests">Total Guests</label>
+              <span class="range-val" id="st-guests-val">30 guests</span>
+            </div>
+            <input type="range" id="st-guests" min="2" max="250" value="30" />
+          </div>
+
+          <div class="range-row">
+            <div class="range-head">
+              <label for="st-hours">Event Duration</label>
+              <span class="range-val" id="st-hours-val">4 hours</span>
+            </div>
+            <input type="range" id="st-hours" min="1" max="10" step="0.5" value="4" />
+          </div>
+
+          <div class="form-field" style="margin-bottom:0.85rem;">
+            <label class="field-label" for="st-pace">Drinking Pace</label>
+            <select id="st-pace">
+              <option value="light">Light / Daytime Brunch (1.5 + 0.75/hr)</option>
+              <option value="moderate" selected>Moderate / Standard Reception (2.0 + 1.0/hr)</option>
+              <option value="festive">Festive / Late Celebration (2.5 + 1.35/hr)</option>
+            </select>
+          </div>
+
+          <div class="range-row">
+            <div class="range-head">
+              <label for="st-beer">Beer &amp; Cider Share</label>
+              <span class="range-val" id="st-beer-val">40%</span>
+            </div>
+            <input type="range" id="st-beer" min="0" max="100" value="40" />
+          </div>
+
+          <div class="range-row">
+            <div class="range-head">
+              <label for="st-wine">Wine Share</label>
+              <span class="range-val" id="st-wine-val">35%</span>
+            </div>
+            <input type="range" id="st-wine" min="0" max="100" value="35" />
+          </div>
+
+          <div class="range-row">
+            <div class="range-head">
+              <label for="st-spirits">Spirits &amp; Cocktails Share</label>
+              <span class="range-val" id="st-spirits-val">25%</span>
+            </div>
+            <input type="range" id="st-spirits" min="0" max="100" value="25" />
+          </div>
+
+          <div class="range-row">
+            <div class="range-head">
+              <label for="st-red-split">Red / White Wine Split</label>
+              <span class="range-val" id="st-red-split-val">50% Red / 50% White</span>
+            </div>
+            <input type="range" id="st-red-split" min="0" max="100" step="5" value="50" />
+          </div>
+
+          <div class="range-row">
+            <div class="range-head">
+              <label for="st-nondrinker">Non-Alcoholic Guests</label>
+              <span class="range-val" id="st-nondrinker-val">15%</span>
+            </div>
+            <input type="range" id="st-nondrinker" min="0" max="80" step="5" value="15" />
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" id="st-sparkling" />
+            Include Champagne / Sparkling Toast (1 bottle per 6 guests)
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="st-martini" />
+            Martini Crowd (boosts Gin &amp; adds Dry Vermouth)
+          </label>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recommended Bar Stocking List</h2>
+                <span class="card-subtitle" id="stock-summary-sub">30 guests · 4 hours</span>
+              </div>
+              <button type="button" class="btn btn-sm" id="btn-copy-stock">Copy Shopping List</button>
+            </div>
+
+            <div class="kpi-grid" id="stock-kpis"></div>
+            <div class="stock-lists" id="stock-details"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">MicroBartender Ingredient Taxonomy (<code>smb.dat</code>)</h2>
+                <span class="card-subtitle" id="taxonomy-count">121 authentic entries decoded from 1997 binary data</span>
+              </div>
+            </div>
+            <div class="toolbar">
+              <input type="search" id="tax-search" placeholder="Filter spirits, liqueurs, wines, sodas (e.g. Cognac, Midori, Dubonnet)..." />
+              <select id="tax-category" aria-label="Filter ingredient category"></select>
+            </div>
+            <div class="taxonomy-grid" id="taxonomy-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-note">
+    <span>WineRate v1.1 Algorithm ©1999 Octavian Micro Development Inc. — Modernized ES Module Edition</span>
+    <span>Exact 12-criterion weights (max raw 80 → 0–100) · Decoded smb.dat taxonomy</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

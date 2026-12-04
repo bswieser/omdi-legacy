@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KINETQL — Aquatic Chemical Equilibrium &amp; Kinetics Solver</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="../../../index.html">&larr; Back to Portal</a>
+      <div class="brand">
+        <h1>KINET<span class="accent-dot">QL</span></h1>
+        <span class="subtitle">Morel &amp; Hering / Hudson Aquatic Equilibrium, Precipitation &amp; Kinetics</span>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <select id="presetSelect" title="Select chemical preset">
+        <option value="hg_cl_cysteine">Hg²⁺–Cl⁻–Cysteine–H⁺ (JAVEQUIL 14-sp)</option>
+        <option value="carbonate_ph">Carbonate pH System (Bjerrum)</option>
+        <option value="fe_oh_precipitation">Fe(OH)₃(s) Precipitation (Solid Switching)</option>
+        <option value="metal_ligand_kinetics">Metal–Ligand Kinetics (Coupled DAE)</option>
+      </select>
+      <button id="btnSolve" class="btn btn-primary">Solve</button>
+      <button id="btnExport" class="btn" title="Download tableau &amp; active results as JSON">Export JSON</button>
+      <button id="btnReset" class="btn" title="Reset preset to defaults">Reset</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: Editable Chemical Tableau -->
+    <section class="panel">
+      <div class="panel-header">
+        <span class="panel-title">MICROQL / KINETQL Tableau</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button id="btnAddSpecies" class="btn btn-sm">+ Species</button>
+          <button id="btnAddComp" class="btn btn-sm">+ Component</button>
+          <button id="btnAddKinPair" class="btn btn-sm" title="Add paired +r / -r kinetic reaction rows">+ Kinetic Pair</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div id="presetDesc" class="preset-desc"></div>
+
+        <div id="phBar" class="ph-bar" style="display:none;">
+          <label for="phSlider">Fixed pH</label>
+          <input id="phSlider" type="range" min="1" max="13.5" step="0.1" value="7" />
+          <span id="phValue" class="ph-val">7.00</span>
+        </div>
+
+        <div id="errorBanner" class="error-banner"></div>
+
+        <div class="tableau-wrap">
+          <table id="tableauTable" class="tableau-table"></table>
+        </div>
+
+        <div style="font-size:11.5px; color:var(--text-dim); display:flex; flex-wrap:wrap; gap:12px;">
+          <span><strong>Types:</strong> 0=TOTC, 1=UNDERSAT (max-C), 2=SATURATED (solid), 3=FIXED</span>
+          <span><strong>rnPair:</strong> 0=Equilibrium, +r=Forward k<sub>f</sub>, &minus;r=Reverse k<sub>b</sub></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Live Views -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="speciation">Single-Point Speciation</button>
+          <button class="tab-btn" data-tab="sweep">Titration / Sweep (PlotEquil)</button>
+          <button class="tab-btn" data-tab="kinetics">Kinetic Simulation</button>
+        </div>
+      </div>
+
+      <div class="panel-body">
+        <!-- TAB 1: Single-Point Speciation -->
+        <div id="view-speciation" class="tab-view" style="display:flex; flex-direction:column; gap:12px;">
+          <div id="eqDiagStrip" class="diag-strip"></div>
+
+          <div class="subcontrols">
+            <label><input type="radio" name="barScale" value="log" checked /> Log₁₀ Scale</label>
+            <label><input type="radio" name="barScale" value="linear" /> Linear Scale</label>
+            <span style="margin-left:auto; color:var(--text-dim); font-size:11.5px;">Click Solve or edit any cell to update live</span>
+          </div>
+
+          <div class="chart-box">
+            <svg id="barChartSvg" viewBox="0 0 680 340"></svg>
+            <div id="barTooltip" class="tooltip"></div>
+          </div>
+
+          <div class="results-table-wrap">
+            <table id="eqResultsTable" class="results-table"></table>
+          </div>
+        </div>
+
+        <!-- TAB 2: Titration / Sweep -->
+        <div id="view-sweep" class="tab-view hidden-view" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="subcontrols">
+            <label>Component
+              <select id="sweepComp"></select>
+            </label>
+            <label>Axis
+              <select id="sweepMode">
+                <option value="pX">pX (−log₁₀[X])</option>
+                <option value="log_totC">log₁₀(totC)</option>
+                <option value="totC">totC (linear)</option>
+                <option value="log_fixed">log₁₀[X]</option>
+              </select>
+            </label>
+            <label>From <input id="sweepStart" type="number" step="0.5" value="2" /></label>
+            <label>To <input id="sweepStop" type="number" step="0.5" value="12" /></label>
+            <label>Pts <input id="sweepPoints" type="number" min="5" max="201" value="51" style="width:58px;" /></label>
+            <label><input id="sweepLogY" type="checkbox" checked /> Log₁₀ Y</label>
+            <button id="btnRunSweep" class="btn btn-primary btn-sm">Run Sweep</button>
+          </div>
+
+          <div id="sweepDiagStrip" class="diag-strip"></div>
+
+          <div class="chart-box">
+            <svg id="sweepChartSvg" viewBox="0 0 680 360"></svg>
+            <div id="sweepTooltip" class="tooltip"></div>
+          </div>
+
+          <div id="sweepLegend" class="legend-wrap"></div>
+        </div>
+
+        <!-- TAB 3: Kinetic Simulation -->
+        <div id="view-kinetics" class="tab-view hidden-view" style="display:flex; flex-direction:column; gap:12px;">
+          <div id="kinNoRxnBanner" class="notice-banner" style="display:none;">
+            <span>Current tableau has no kinetic reaction progress rows (<code>rnPair = +r / -r</code>).</span>
+            <button id="btnLoadKinPreset" class="btn btn-primary btn-sm">Load Metal–Ligand Kinetics Preset</button>
+          </div>
+
+          <div class="subcontrols">
+            <label>t<sub>start</sub> <input id="kinTStart" type="number" step="1" value="0" /></label>
+            <label>t<sub>end</sub> (s) <input id="kinTEnd" type="number" step="10" value="200" /></label>
+            <label>Pts <input id="kinNOut" type="number" min="10" max="250" value="81" style="width:58px;" /></label>
+            <label>szck <input id="kinSzck" type="number" step="0.1" value="0.5" style="width:58px;" /></label>
+            <label><input id="kinLogY" type="checkbox" /> Log₁₀ Y</label>
+            <label><input id="kinEqOverlay" type="checkbox" checked /> Equilibrium Overlay</label>
+            <button id="btnRunKin" class="btn btn-primary btn-sm">Simulate</button>
+          </div>
+
+          <div id="kinDiagStrip" class="diag-strip"></div>
+
+          <div class="chart-box">
+            <svg id="kinChartSvg" viewBox="0 0 680 360"></svg>
+            <div id="kinTooltip" class="tooltip"></div>
+          </div>
+
+          <div id="kinLegend" class="legend-wrap"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-note">
+    KINETQL / JAVEQUIL Modernization &mdash; Algorithms by R. J. Hudson &amp; E. Giambalvo (UIUC), after Morel &amp; Hering (1993) MICROQL. Pure ES-module client-side solver.
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
